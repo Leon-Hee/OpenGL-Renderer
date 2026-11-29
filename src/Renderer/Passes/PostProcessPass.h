@@ -2,8 +2,9 @@
 #include "../Framebuffer.h"
 #include "../ScreenQuad.h"
 #include "../Resources/Shader.h"
+#include "RenderPass.h"
 
-class PostProcessPass
+class PostProcessPass : public RenderPass
 {
 private:
     Framebuffer& m_Framebuffer;
@@ -13,7 +14,7 @@ public:
     PostProcessPass(Framebuffer& framebuffer, ScreenQuad& screenquad, Shader& shader);
     ~PostProcessPass();
 
-    void Render();
+    void Render(unsigned int targetFramebuffer);
 };
 
 

@@ -12,8 +12,9 @@ PostProcessPass::~PostProcessPass()
 {
 }
 
-void PostProcessPass::Render()
+void PostProcessPass::Render(unsigned int targetFramebuffer)
 {
+    glBindFramebuffer(GL_FRAMEBUFFER, targetFramebuffer);
     glDisable(GL_DEPTH_TEST);
 
     m_Shader.Bind();

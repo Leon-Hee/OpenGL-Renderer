@@ -46,6 +46,8 @@ add_executable(
     src/Renderer/Framebuffer.cpp
     src/Renderer/ScreenQuad.cpp
     src/Renderer/Passes/PostProcessPass.cpp
+    src/Renderer/Passes/RenderPass.h
+    src/Renderer/RenderPipeline.cpp
     
     
 )

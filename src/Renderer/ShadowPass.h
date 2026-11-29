@@ -2,9 +2,10 @@
 #include "ShadowMap.h"
 #include "Resources/Shader.h"
 #include "RenderQueue.h"
+#include "../Renderer/Passes/RenderPass.h"
 
 
-class ShadowPass
+class ShadowPass : public RenderPass
 {
 private:
     ShadowMap& m_ShadowMap;

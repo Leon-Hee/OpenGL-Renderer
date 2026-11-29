@@ -156,8 +156,8 @@ void Application::Run()
         static_cast<float>(framebufferWidth),
         static_cast<float>(framebufferHeight),
         45.0f,
-        1.0f,
-        200.0f,
+        0.1f,
+        100.0f,
         glm::vec3(0.0f, 0.0f, 3.0f),
         glm::vec3(0.0f, 0.0f, -1.0f),
         glm::vec3(0.0f, 1.0f, 0.0f)
@@ -343,6 +343,7 @@ void Application::Run()
 
     
     Framebuffer frameBuffer(framebufferWidth, framebufferHeight);
+    Framebuffer postProcessFramebuffer(framebufferWidth, framebufferHeight);
 
     SetFramebuffer(&frameBuffer);
     SetCamera(&camera);
@@ -355,6 +356,13 @@ void Application::Run()
     ScreenQuad screenQuad;
 
     PostProcessPass postProcessPass(frameBuffer, screenQuad, screenShader);
+    
+    RenderPipeline renderPipeline(shadowPass, mainPass, postProcessPass,renderer);
+    queue.Clear();
+
+        queue.Submit(mesh, transform2);
+        queue.Submit(mesh, transform);
+        queue.Submit(floorMesh, floorTransform);
  
     while(!window.ShouldClose()) 
     {
@@ -384,43 +392,19 @@ void Application::Run()
             shadowMap.GetDepthTexture(),
             light
         };
+        
 
                 
-        queue.Clear();
-
-        queue.Submit(mesh, transform2);
-        queue.Submit(mesh, transform);
-        queue.Submit(floorMesh, floorTransform);
+        
 
 
-        // shadow pass
-        shadowPass.Render(queue, lightSpaceMatrix);
-
-        frameBuffer.Bind();
-
-
-        // main pass
-
-        renderer.SetViewPort(
-            0,
-            0,
-            frameBuffer.GetWidth(),
-            frameBuffer.GetHeight()
-        );
+        
 
         editor.BeginFrame(); 
+        
+        renderPipeline.Render(queue, camera, lightSpaceMatrix, context, frameBuffer);
 
-        renderer.BeginFrame();
-
-        renderer.Clear();
-
-        renderer.SetWireFrame(false);
-
-        mainPass.Render(queue, camera, context);
-
-        frameBuffer.Unbind();
-
-        postProcessPass.Render();
+        
 
         editor.Draw();
 

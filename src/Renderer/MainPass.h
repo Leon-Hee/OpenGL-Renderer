@@ -5,8 +5,9 @@
 #include "Light.h"
 #include "DrawContext.h"
 #include <iostream>
+#include "../Renderer/Passes/RenderPass.h"
 
-class MainPass
+class MainPass : public RenderPass
 {
 private:
     Renderer& m_Renderer;
