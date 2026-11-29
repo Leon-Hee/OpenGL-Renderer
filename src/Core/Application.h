@@ -22,6 +22,7 @@
 #include "../Renderer/MainPass.h"
 #include "../Renderer/Framebuffer.h"
 #include "../Renderer/ScreenQuad.h"
+#include "../Renderer/Passes/PostProcessPass.h"
 
 class Application
 {

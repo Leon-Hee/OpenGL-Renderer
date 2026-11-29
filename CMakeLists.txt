@@ -45,6 +45,7 @@ add_executable(
     src/Renderer/DrawContext.h
     src/Renderer/Framebuffer.cpp
     src/Renderer/ScreenQuad.cpp
+    src/Renderer/Passes/PostProcessPass.cpp
     
     
 )

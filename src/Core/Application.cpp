@@ -76,21 +76,8 @@ void Application::FramebufferSizeCallback(GLFWwindow* window, int width, int hei
 {
     if (width == 0 || height == 0)
     {
-        
-    }
         return;
-
-    std::cout
-
-        << "Framebuffer Resize: "
-
-        << width
-
-        << " x "
-
-        << height
-
-        << std::endl;
+    }
 
     glViewport(
         0,
@@ -366,6 +353,8 @@ void Application::Run()
     );
 
     ScreenQuad screenQuad;
+
+    PostProcessPass postProcessPass(frameBuffer, screenQuad, screenShader);
  
     while(!window.ShouldClose()) 
     {
@@ -431,22 +420,7 @@ void Application::Run()
 
         frameBuffer.Unbind();
 
-        
-        glDisable(GL_DEPTH_TEST);
-
-        
-        screenShader.Bind();
-
-        screenShader.SetInt("screenTexture", 0);
-
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, frameBuffer.GetColorAttachment());
-
-        screenQuad.Draw();
-
-        glEnable(GL_DEPTH_TEST);
-        
-        
+        postProcessPass.Render();
 
         editor.Draw();
 
