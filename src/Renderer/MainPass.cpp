@@ -15,8 +15,6 @@ void MainPass::Render(RenderQueue& queue, Camera& camera, const DrawContext& con
 {
     const std::vector<RenderItem>& renderOpaqueItems = queue.GetOpaqueItems();
 
-    
-    
     for(const auto& item : renderOpaqueItems) {
         
         m_Renderer.Draw(item, context);

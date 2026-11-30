@@ -55,6 +55,9 @@ Framebuffer::Framebuffer(int width, int height)
 
 Framebuffer::~Framebuffer()
 {
+    glDeleteFramebuffers(1, &m_RendererID);
+    glDeleteTextures(1, &m_ColorAttachment);
+    glDeleteTextures(1, &m_DepthAttachment);
 }
 
 void Framebuffer::Bind() 
@@ -75,59 +78,38 @@ unsigned int Framebuffer::GetColorAttachment() const
 void Framebuffer::Resize(int width, int height)
 {
     if (width <= 0 || height <= 0)
-
+    {
         return;
-
+    }
     m_Width = width;
-
     m_Height = height;
 
     glBindTexture(GL_TEXTURE_2D, m_ColorAttachment);
 
     glTexImage2D(
-
         GL_TEXTURE_2D,
-
         0,
-
         GL_RGBA8,
-
         m_Width,
-
         m_Height,
-
         0,
-
         GL_RGBA,
-
         GL_UNSIGNED_BYTE,
-
         nullptr
-
     );
 
     glBindTexture(GL_TEXTURE_2D, m_DepthAttachment);
 
     glTexImage2D(
-
         GL_TEXTURE_2D,
-
         0,
-
         GL_DEPTH_COMPONENT24,
-
         m_Width,
-
         m_Height,
-
         0,
-
         GL_DEPTH_COMPONENT,
-
         GL_FLOAT,
-
         nullptr
-
     );
 
     glBindTexture(GL_TEXTURE_2D, 0);

@@ -28,8 +28,7 @@
 class Application
 {
 private:
-    static Framebuffer* s_Framebuffer;
-
+    static RenderPipeline* s_RenderPipeline;
     static Camera* s_Camera;
 public:
     Application();
@@ -40,7 +39,6 @@ public:
     static void MouseCallBack(GLFWwindow* glfwWindow, double xPos, double yPos);
     void ProcessInput(Window& window);
 
-    static void SetFramebuffer(Framebuffer* framebuffer);
     static void SetCamera(Camera* camera);
 
     static void FramebufferSizeCallback(
@@ -48,6 +46,7 @@ public:
         int width,
         int height
     );
+    void SetRenderPipeline(RenderPipeline* renderPipeline);
 
 };
 

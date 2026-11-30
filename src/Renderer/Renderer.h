@@ -25,7 +25,7 @@ public:
     void SetBlend(bool enabled);
     void SetBlendFunc(unsigned int source, unsigned int destination);
     void SetDepthWrite(bool enabled);
-
+    void ClearDepth();
     void SetDepthTestFunc(unsigned int function);
     void SetFaceCulling(bool enabled);
     void SetFrontFace(unsigned int mode);

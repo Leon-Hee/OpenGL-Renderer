@@ -1,7 +1,12 @@
 #include "Application.h"
 
-Framebuffer* Application::s_Framebuffer = nullptr;
 Camera* Application::s_Camera = nullptr;
+RenderPipeline* Application::s_RenderPipeline = nullptr;
+
+void Application::SetRenderPipeline(RenderPipeline* renderPipeline)
+{
+    s_RenderPipeline = renderPipeline;
+}
 
 Application::Application()
 {
@@ -50,6 +55,7 @@ void Application::MouseCallBack( // // 通过 GLFW 窗口的 UserPointer 将 Cam
     double yPos
 )
 {
+    
     Camera* camera =
         static_cast<Camera*>(
             glfwGetWindowUserPointer(glfwWindow)
@@ -78,22 +84,10 @@ void Application::FramebufferSizeCallback(GLFWwindow* window, int width, int hei
     {
         return;
     }
-
-    glViewport(
-        0,
-        0,
-        width,
-        height
-    );
-
-    if (s_Framebuffer)
+    if (s_RenderPipeline)
     {
-        s_Framebuffer->Resize(
-            width,
-            height
-        );
+        s_RenderPipeline->Resize(width, height);
     }
-
     if (s_Camera)
     {
         s_Camera->SetViewportSize(
@@ -103,10 +97,7 @@ void Application::FramebufferSizeCallback(GLFWwindow* window, int width, int hei
     }
 }
 
-void Application::SetFramebuffer(Framebuffer* framebuffer)
-{
-    s_Framebuffer = framebuffer;
-}
+
 
 void Application::SetCamera(Camera* camera)
 {
@@ -337,15 +328,12 @@ void Application::Run()
 
     ShadowMap shadowMap(2048, 2048);
 
-    ShadowPass shadowPass(shadowMap, shadowDepthShader);
+    ShadowPass shadowPass(shadowMap, shadowDepthShader, renderer);
 
     MainPass mainPass(renderer);
 
     
-    Framebuffer frameBuffer(framebufferWidth, framebufferHeight);
-    Framebuffer postProcessFramebuffer(framebufferWidth, framebufferHeight);
-
-    SetFramebuffer(&frameBuffer);
+    
     SetCamera(&camera);
 
     glfwSetFramebufferSizeCallback(
@@ -355,14 +343,10 @@ void Application::Run()
 
     ScreenQuad screenQuad;
 
-    PostProcessPass postProcessPass(frameBuffer, screenQuad, screenShader);
     
-    RenderPipeline renderPipeline(shadowPass, mainPass, postProcessPass,renderer);
-    queue.Clear();
-
-        queue.Submit(mesh, transform2);
-        queue.Submit(mesh, transform);
-        queue.Submit(floorMesh, floorTransform);
+    RenderPipeline renderPipeline(shadowPass, mainPass, renderer, screenQuad, screenShader, framebufferWidth, framebufferHeight);
+    SetRenderPipeline(&renderPipeline);
+    
  
     while(!window.ShouldClose()) 
     {
@@ -393,16 +377,28 @@ void Application::Run()
             light
         };
         
-
-                
+        
         
 
+        queue.Clear();
 
-        
+        queue.Submit(mesh, transform2);
+        queue.Submit(mesh, transform);
+        queue.Submit(floorMesh, floorTransform);       
+     
 
         editor.BeginFrame(); 
+
         
-        renderPipeline.Render(queue, camera, lightSpaceMatrix, context, frameBuffer);
+        
+        renderPipeline.Render(
+            queue,
+            camera,
+            lightSpaceMatrix,
+            context,
+            framebufferWidth,
+            framebufferHeight
+        );
 
         
 

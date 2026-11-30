@@ -243,3 +243,8 @@ void Renderer::SetCullFace(unsigned int mode)
 {
     glCullFace(mode);
 }
+
+void Renderer::ClearDepth()
+{
+    glClear(GL_DEPTH_BUFFER_BIT);
+}
