@@ -1,0 +1,30 @@
+#include "TransparentPass.h"
+
+TransparentPass::TransparentPass(Renderer& renderer)
+    : m_Renderer(renderer)
+{
+
+}
+
+TransparentPass::~TransparentPass()
+{
+
+}
+
+void TransparentPass::Render(
+    RenderQueue& queue,
+    Camera& camera,
+    const DrawContext& context
+)
+{
+
+    queue.SortTransparent(camera);
+
+    const std::vector<RenderItem>& renderTransparentItems =
+        queue.GetTransparentItems();
+
+    for(const auto& item : renderTransparentItems)
+    {
+        m_Renderer.Draw(item, context);
+    }
+}

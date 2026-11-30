@@ -6,7 +6,8 @@ in vec3 Tangent;
 in vec3 WorldPosition;
 in vec4 v_LightSpacePosition;
 
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 FragNormal;
 
 uniform vec3 u_LightDirection;
 uniform vec3 u_LightPosition;
@@ -233,5 +234,6 @@ void main()
     color *= (1.0 - shadow);
     
     FragColor = vec4(color, 1.0);
+    FragNormal = vec4(worldNormal, 1.0);
     
 }

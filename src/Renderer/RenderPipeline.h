@@ -10,23 +10,26 @@
 #include "Framebuffer.h"
 #include "Renderer.h"
 #include "Framebuffer.h"
+#include "RenderBatch.h"
+#include <vector>
+#include <memory>
+#include "RenderBatchType.h"
+#include "Passes/TransparentPass.h"
+#include "Passes/SSAOPass.h"
+
 
 
 class RenderPipeline
 {
 private:
-    ShadowPass& m_ShadowPass;
-    MainPass& m_MainPass;
+    std::vector<std::unique_ptr<RenderBatch>> m_Batches;
     Renderer& m_Renderer;
     Framebuffer m_Framebuffer;
-    PostProcessPass m_PostProcessPass;
+    Framebuffer m_PostProcessFramebufferA;
+    Framebuffer m_PostProcessFramebufferB;
 public:
     RenderPipeline(
-        ShadowPass& shadowPass,
-        MainPass& mainPass,
         Renderer& renderer,
-        ScreenQuad& screenQuad,
-        Shader& screenShader,
         int framebufferWidth,
         int framebufferHeight
     );
@@ -34,17 +37,20 @@ public:
 
     void Render(
         RenderQueue& queue, 
-        Camera& camera, 
-        const glm::mat4& lightSpaceMatrix, 
-        const DrawContext& context,  
-        int viewportWidth, 
-        int viewportHeight
+    Camera& camera, 
+    const glm::mat4& lightSpaceMatrix, 
+    const DrawContext& context, 
+    Framebuffer& framebuffer
     );
 
     void Resize(
         int width,
         int height
     );
+
+    RenderBatch& AddBatch(const std::string& name, RenderBatchType type);
+    RenderBatch& GetBatch(size_t index);
+    size_t GetBatchCount() const;
 };
 
 

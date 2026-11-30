@@ -24,6 +24,10 @@
 #include "../Renderer/ScreenQuad.h"
 #include "../Renderer/Passes/PostProcessPass.h"
 #include "../Renderer/RenderPipeline.h"
+#include "../Renderer/RenderBatchType.h"
+#include "../Renderer/RenderBatch.h"
+#include "../Renderer/Passes/SSAOPass.h"
+
 
 class Application
 {

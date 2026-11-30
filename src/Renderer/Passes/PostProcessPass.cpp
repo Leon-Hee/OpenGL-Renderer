@@ -1,8 +1,7 @@
 #include "PostProcessPass.h"
 
-PostProcessPass::PostProcessPass(Framebuffer& framebuffer, ScreenQuad& screenquad, Shader& shader, Renderer& renderer)
+PostProcessPass::PostProcessPass(ScreenQuad& screenquad, Shader& shader, Renderer& renderer)
     : 
-    m_Framebuffer(framebuffer),
     m_ScreenQuad(screenquad),
     m_Shader(shader),
     m_Renderer(renderer)
@@ -13,7 +12,7 @@ PostProcessPass::~PostProcessPass()
 {
 }
 
-void PostProcessPass::Render(unsigned int targetFramebuffer, int width, int height)
+void PostProcessPass::Render(unsigned int inputTexture, unsigned int targetFramebuffer, int width, int height)
 {
     glBindFramebuffer(GL_FRAMEBUFFER, targetFramebuffer);
     m_Renderer.SetViewPort(0, 0, width, height);
@@ -28,7 +27,7 @@ void PostProcessPass::Render(unsigned int targetFramebuffer, int width, int heig
 
     glBindTexture(
         GL_TEXTURE_2D,
-        m_Framebuffer.GetColorAttachment()
+        inputTexture
     );
 
     m_ScreenQuad.Draw();

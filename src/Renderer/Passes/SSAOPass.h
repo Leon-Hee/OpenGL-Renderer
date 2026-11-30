@@ -1,0 +1,38 @@
+#pragma once
+
+#include "../Framebuffer.h"
+#include "../ScreenQuad.h"
+#include "../Resources/Shader.h"
+#include "RenderPass.h"
+#include "../Renderer.h"
+#include "glm/glm.hpp"
+
+class SSAOPass : public RenderPass
+{
+private:
+    ScreenQuad& m_ScreenQuad;
+    Shader& m_Shader;
+    Renderer& m_Renderer;
+    Framebuffer m_Framebuffer;
+public:
+    SSAOPass(
+        ScreenQuad& screenquad,
+        Shader& shader,
+        Renderer& renderer,
+        int width,
+        int height
+    );
+
+    ~SSAOPass();
+
+    void Render(
+        unsigned int colorTexture,
+        unsigned int depthTexture,
+        unsigned int normalTexture,
+        const glm::mat4& projection,
+        int width,
+        int height
+    );
+
+    unsigned int GetOutputTexture();
+};

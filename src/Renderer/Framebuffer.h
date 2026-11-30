@@ -10,6 +10,7 @@ class Framebuffer
 private:
     unsigned int m_RendererID;
     unsigned int m_ColorAttachment;
+    unsigned int m_NormalAttachment;
     unsigned int m_DepthAttachment;
 
     int m_Width;
@@ -25,7 +26,11 @@ public:
 
     unsigned int GetColorAttachment() const;
 
+    unsigned int GetNormalAttachment() const;
+
     int GetWidth() const;
     int GetHeight() const;
+    const unsigned int GetFramebuffer() const;
+    unsigned int GetDepthAttachment() const;
 };
 

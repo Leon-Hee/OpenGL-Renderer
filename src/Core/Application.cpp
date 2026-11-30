@@ -174,6 +174,11 @@ void Application::Run()
         "../assets/shaders/ScreenQuad.frag"
     );
 
+    Shader ssaoShader(
+        "../assets/shaders/ssao.vert",
+        "../assets/shaders/ssao.frag"
+    );
+
     Texture diffuseTexture(
         "../assets/textures/WallDiffuse.png"
     );
@@ -342,11 +347,34 @@ void Application::Run()
     );
 
     ScreenQuad screenQuad;
+    
+    RenderPipeline renderPipeline(renderer, framebufferWidth, framebufferHeight);
+    SetRenderPipeline(&renderPipeline);
+
+    Framebuffer framebuffer(framebufferWidth, framebufferHeight);
+    PostProcessPass postProcessPass(screenQuad, screenShader, renderer);
+    SSAOPass ssaoPass(screenQuad, ssaoShader, renderer, framebufferWidth, framebufferHeight);
+    TransparentPass transparentPass(renderer);
+
+    auto& shadow = renderPipeline.AddBatch("Shadow", RenderBatchType::Shadow);
+    auto& scene = renderPipeline.AddBatch("Scene", RenderBatchType::Scene);
+    auto& post = renderPipeline.AddBatch("PostProcess", RenderBatchType::PostProcess);
+
+    shadow.AddPass(shadowPass);
+    scene.AddPass(mainPass);
+    scene.AddPass(transparentPass);
+    post.AddPass(ssaoPass);
+    post.AddPass(postProcessPass);
+    
+    
 
     
-    RenderPipeline renderPipeline(shadowPass, mainPass, renderer, screenQuad, screenShader, framebufferWidth, framebufferHeight);
-    SetRenderPipeline(&renderPipeline);
-    
+
+    for(size_t i = 0; i < renderPipeline.GetBatchCount(); ++i)
+    {
+        std::cout << renderPipeline.GetBatch(i).GetName() << std::endl;
+        std::cout << renderPipeline.GetBatch(i).GetPassCount() << std::endl;
+    }
  
     while(!window.ShouldClose()) 
     {
@@ -396,9 +424,9 @@ void Application::Run()
             camera,
             lightSpaceMatrix,
             context,
-            framebufferWidth,
-            framebufferHeight
+            framebuffer
         );
+        
 
         
 

@@ -27,9 +27,51 @@ Framebuffer::Framebuffer(int width, int height)
     );
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_ColorAttachment, 0);
     glBindTexture(GL_TEXTURE_2D, 0);
+
+    glGenTextures(1, &m_NormalAttachment);
+    glBindTexture(GL_TEXTURE_2D, m_NormalAttachment);
+    glTexImage2D(
+        GL_TEXTURE_2D,
+        0,
+        GL_RGBA16F,
+        m_Width,
+        m_Height,
+        0,
+        GL_RGBA,
+        GL_FLOAT,
+        nullptr
+    );
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    glFramebufferTexture2D(
+        GL_FRAMEBUFFER,
+        GL_COLOR_ATTACHMENT1,
+        GL_TEXTURE_2D,
+        m_NormalAttachment,
+        0
+    );
+
+    GLenum drawBuffers[] = {
+        GL_COLOR_ATTACHMENT0,
+        GL_COLOR_ATTACHMENT1
+    };
+    glDrawBuffers(2, drawBuffers); // 本次渲染同时输出到这两个 color attachment
+
     glGenTextures(1, &m_DepthAttachment);
     glBindTexture(GL_TEXTURE_2D, m_DepthAttachment);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, m_Width, m_Height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+    glTexImage2D(
+        GL_TEXTURE_2D, 
+        0, 
+        GL_DEPTH_COMPONENT24, 
+        m_Width, m_Height, 
+        0, 
+        GL_DEPTH_COMPONENT, 
+        GL_FLOAT, 
+        nullptr
+    );
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
@@ -40,7 +82,13 @@ Framebuffer::Framebuffer(int width, int height)
         GL_TEXTURE_BORDER_COLOR,
         borderColor
     );
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, m_DepthAttachment, 0);
+    glFramebufferTexture2D(
+        GL_FRAMEBUFFER, 
+        GL_DEPTH_ATTACHMENT, 
+        GL_TEXTURE_2D, 
+        m_DepthAttachment, 
+        0
+    );
 
     GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
 
@@ -58,6 +106,7 @@ Framebuffer::~Framebuffer()
     glDeleteFramebuffers(1, &m_RendererID);
     glDeleteTextures(1, &m_ColorAttachment);
     glDeleteTextures(1, &m_DepthAttachment);
+    glDeleteTextures(1, &m_NormalAttachment);
 }
 
 void Framebuffer::Bind() 
@@ -85,7 +134,6 @@ void Framebuffer::Resize(int width, int height)
     m_Height = height;
 
     glBindTexture(GL_TEXTURE_2D, m_ColorAttachment);
-
     glTexImage2D(
         GL_TEXTURE_2D,
         0,
@@ -95,6 +143,19 @@ void Framebuffer::Resize(int width, int height)
         0,
         GL_RGBA,
         GL_UNSIGNED_BYTE,
+        nullptr
+    );
+
+    glBindTexture(GL_TEXTURE_2D, m_NormalAttachment);
+    glTexImage2D(
+        GL_TEXTURE_2D,
+        0,
+        GL_RGBA16F,
+        m_Width,
+        m_Height,
+        0,
+        GL_RGBA,
+        GL_FLOAT,
         nullptr
     );
 
@@ -123,4 +184,19 @@ int Framebuffer::GetWidth() const
 int Framebuffer::GetHeight() const
 {
     return m_Height;
+}
+
+const unsigned int Framebuffer::GetFramebuffer() const
+{
+    return m_RendererID;
+}
+
+unsigned int Framebuffer::GetNormalAttachment() const
+{
+    return m_NormalAttachment;
+}
+
+unsigned int Framebuffer::GetDepthAttachment() const
+{
+    return m_DepthAttachment;
 }

@@ -19,10 +19,5 @@ void MainPass::Render(RenderQueue& queue, Camera& camera, const DrawContext& con
         
         m_Renderer.Draw(item, context);
     }
-    queue.SortTransparent(camera);
-    const std::vector<RenderItem>& renderTransparentItems = queue.GetTransparentItems();
     
-    for(const auto& item : renderTransparentItems) {
-        m_Renderer.Draw(item, context);
-    }
 }

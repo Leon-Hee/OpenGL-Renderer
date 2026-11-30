@@ -48,6 +48,10 @@ add_executable(
     src/Renderer/Passes/PostProcessPass.cpp
     src/Renderer/Passes/RenderPass.h
     src/Renderer/RenderPipeline.cpp
+    src/Renderer/RenderBatch.cpp
+    src/Renderer/RenderBatchType.h
+    src/Renderer/Passes/TransparentPass.cpp
+    src/Renderer/Passes/SSAOPass.cpp
     
     
 )
