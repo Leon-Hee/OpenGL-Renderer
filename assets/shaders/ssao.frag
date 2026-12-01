@@ -7,6 +7,8 @@ uniform sampler2D depthTexture;
 uniform sampler2D normalTexture;
 
 uniform mat4 projection;
+uniform mat4 inverseProjection;
+uniform vec3 samples[64];
 
 out vec4 FragColor;
 
@@ -16,13 +18,10 @@ out vec4 FragColor;
 // ==================================================
 //
 // 0 = Original Color
-// 1 = Normal
-// 2 = View-Space Position
-// 3 = SSAO
-// 4 = Color * SSAO
+// 1 = Color * SSAO
 //
 
-#define DEBUG_MODE 3
+#define DEBUG_MODE 1
 
 
 void main()
@@ -55,7 +54,7 @@ void main()
         );
 
     vec4 viewPosition =
-        inverse(projection) * clipPosition;
+        inverseProjection * clipPosition;
 
     viewPosition /= viewPosition.w;
 
@@ -72,7 +71,7 @@ void main()
 
 
     // ==================================================
-    // DEBUG 0 : Original
+    // DEBUG 0 : Original Color
     // ==================================================
 
 #if DEBUG_MODE == 0
@@ -82,47 +81,27 @@ void main()
 
 
     // ==================================================
-    // DEBUG 1 : Normal
+    // DEBUG 1 : Color * SSAO
     // ==================================================
 
 #elif DEBUG_MODE == 1
 
-    FragColor =
-        vec4(normal * 0.5 + 0.5, 1.0);
-
-
-    // ==================================================
-    // DEBUG 2 : View-Space Position
-    // ==================================================
-
-#elif DEBUG_MODE == 2
-
-    FragColor =
-        vec4(
-            position * 0.05 + 0.5,
-            1.0
-        );
-
-
-    // ==================================================
-    // DEBUG 3 : SSAO
-    // ==================================================
-
-#elif DEBUG_MODE == 3
-
-    vec2 offsets[4] = vec2[](
-        vec2( 0.005,  0.0),
-        vec2(-0.005,  0.0),
-        vec2( 0.0,  0.005),
-        vec2( 0.0, -0.005)
-    );
-
     float occlusion = 0.0;
 
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 64; ++i)
     {
+        vec3 samplePosition =
+            position + samples[i];
+
+        vec4 sampleClipPosition =
+            projection *
+            vec4(samplePosition, 1.0);
+
+        sampleClipPosition /=
+            sampleClipPosition.w;
+
         vec2 sampleUV =
-            TexCoords + offsets[i];
+            sampleClipPosition.xy * 0.5 + 0.5;
 
         float sampleDepth =
             texture(
@@ -130,139 +109,38 @@ void main()
                 sampleUV
             ).r;
 
-        vec4 sampleClipPosition =
+        vec4 sampleViewPosition =
             vec4(
                 sampleUV * 2.0 - 1.0,
                 sampleDepth * 2.0 - 1.0,
                 1.0
             );
 
-        vec4 sampleViewPosition =
-            inverse(projection) *
-            sampleClipPosition;
+        sampleViewPosition =
+            inverseProjection *
+            sampleViewPosition;
 
         sampleViewPosition /=
             sampleViewPosition.w;
 
-        vec3 samplePosition =
-            sampleViewPosition.xyz;
+        float sampleZ =
+            sampleViewPosition.z;
 
 
-        vec3 direction =
-            samplePosition - position;
-
-        float distance =
-            length(direction);
-
-        if (distance > 0.0)
-        {
-            direction /= distance;
-
-            float facing =
-                max(
-                    dot(normal, direction),
-                    0.0
-                );
-
-            if (facing > 0.0)
-            {
-                float rangeCheck =
-                    1.0 - smoothstep(
-                        0.0,
-                        0.5,
-                        distance
-                    );
-
-                occlusion +=
-                    facing * rangeCheck;
-            }
-        }
-    }
-
-    occlusion /= 4.0;
-
-    float ao =
-        1.0 - occlusion;
-
-    FragColor =
-        vec4(vec3(ao), 1.0);
-
-
-    // ==================================================
-    // DEBUG 4 : Original Color × SSAO
-    // ==================================================
-
-#elif DEBUG_MODE == 4
-
-    vec2 offsets[4] = vec2[](
-        vec2( 0.005,  0.0),
-        vec2(-0.005,  0.0),
-        vec2( 0.0,  0.005),
-        vec2( 0.0, -0.005)
-    );
-
-    float occlusion = 0.0;
-
-    for (int i = 0; i < 4; ++i)
-    {
-        vec2 sampleUV =
-            TexCoords + offsets[i];
-
-        float sampleDepth =
-            texture(
-                depthTexture,
-                sampleUV
-            ).r;
-
-        vec4 sampleClipPosition =
-            vec4(
-                sampleUV * 2.0 - 1.0,
-                sampleDepth * 2.0 - 1.0,
-                1.0
+        float rangeCheck =
+            smoothstep(
+                0.0,
+                0.5,
+                abs(position.z - sampleZ)
             );
 
-        vec4 sampleViewPosition =
-            inverse(projection) *
-            sampleClipPosition;
-
-        sampleViewPosition /=
-            sampleViewPosition.w;
-
-        vec3 samplePosition =
-            sampleViewPosition.xyz;
-
-        vec3 direction =
-            samplePosition - position;
-
-        float distance =
-            length(direction);
-
-        if (distance > 0.0)
+        if (sampleZ > samplePosition.z)
         {
-            direction /= distance;
-
-            float facing =
-                max(
-                    dot(normal, direction),
-                    0.0
-                );
-
-            if (facing > 0.0)
-            {
-                float rangeCheck =
-                    1.0 - smoothstep(
-                        0.0,
-                        0.5,
-                        distance
-                    );
-
-                occlusion +=
-                    facing * rangeCheck;
-            }
+            occlusion += rangeCheck;
         }
     }
 
-    occlusion /= 4.0;
+    occlusion /= 64.0;
 
     float ao =
         1.0 - occlusion;

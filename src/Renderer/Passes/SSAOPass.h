@@ -6,6 +6,7 @@
 #include "RenderPass.h"
 #include "../Renderer.h"
 #include "glm/glm.hpp"
+#include <vector>
 
 class SSAOPass : public RenderPass
 {
@@ -14,6 +15,8 @@ private:
     Shader& m_Shader;
     Renderer& m_Renderer;
     Framebuffer m_Framebuffer;
+    std::vector<glm::vec3> m_SampleKernel;
+    void GenerateKernel();
 public:
     SSAOPass(
         ScreenQuad& screenquad,

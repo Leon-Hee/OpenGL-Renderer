@@ -366,7 +366,6 @@ void Application::Run()
     post.AddPass(ssaoPass);
     post.AddPass(postProcessPass);
     
-    
 
     
 

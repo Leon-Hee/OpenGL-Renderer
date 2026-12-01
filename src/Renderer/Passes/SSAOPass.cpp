@@ -1,4 +1,5 @@
 #include "SSAOPass.h"
+#include <random>
 
 SSAOPass::SSAOPass(
     ScreenQuad& screenquad,
@@ -13,6 +14,7 @@ SSAOPass::SSAOPass(
     m_Renderer(renderer),
     m_Framebuffer(width, height)
 {
+    GenerateKernel();
 }
 
 SSAOPass::~SSAOPass()
@@ -48,6 +50,13 @@ void SSAOPass::Render(
     m_Shader.SetInt("normalTexture", 2);
 
     m_Shader.SetMat4("projection", projection);
+    for(int i = 0; i < 64; i++) {
+        m_Shader.SetVec3(
+            "samples[" + std::to_string(i) + "]",
+            m_SampleKernel[i]
+        );
+    }
+    m_Shader.SetMat4("inverseProjection", glm::inverse(projection));
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(
@@ -73,4 +82,30 @@ void SSAOPass::Render(
 unsigned int SSAOPass::GetOutputTexture()
 {
     return m_Framebuffer.GetColorAttachment();
+}
+
+void SSAOPass::GenerateKernel() // 随机半球方向 → 归一化 → 非线性缩放（近处密、远处疏）→ 保存为 SSAO 采样偏移向量数组
+{
+    std::mt19937 rng(42); // 随机数种子
+    std::uniform_real_distribution<float> randomFloat(0.0f, 1.0f); // 可以生成0.0f到1.0f之间的随机数，等概率
+
+    m_SampleKernel.clear();
+    m_SampleKernel.reserve(64); // 提前分配内存
+
+    for(int i = 0; i < 64; i++) {
+        glm::vec3 sample(
+            randomFloat(rng) * 2.0f - 1.0f,
+            randomFloat(rng) * 2.0f - 1.0f,
+            randomFloat(rng)
+        );
+
+        sample = glm::normalize(sample);
+
+        float scale = static_cast<float>(i) / 63.0f; // 让采样点集中在片元附近
+        scale = 0.1f + scale * scale * 0.9f; // 让采样点集中在片元附近
+
+        sample *= scale; // 得到采样偏移
+
+        m_SampleKernel.push_back(sample);
+    }
 }
