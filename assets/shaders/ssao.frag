@@ -5,6 +5,7 @@ in vec2 TexCoords;
 uniform sampler2D colorTexture;
 uniform sampler2D depthTexture;
 uniform sampler2D normalTexture;
+uniform sampler2D noiseTexture;
 
 uniform mat4 projection;
 uniform mat4 inverseProjection;
@@ -69,6 +70,19 @@ void main()
     vec3 normal =
         texture(normalTexture, TexCoords).rgb;
 
+    vec3 noise =
+        texture(noiseTexture, TexCoords * 64.0).rgb;
+
+    noise = normalize(noise);
+
+    vec3 tangent = normalize(
+        noise - normal * dot(noise, normal)
+    );
+
+    vec3 bitangent = cross(normal, tangent);
+
+    mat3 TBN = mat3(tangent, bitangent, normal);
+
 
     // ==================================================
     // DEBUG 0 : Original Color
@@ -91,7 +105,7 @@ void main()
     for (int i = 0; i < 64; ++i)
     {
         vec3 samplePosition =
-            position + samples[i];
+            position + TBN * samples[i];
 
         vec4 sampleClipPosition =
             projection *

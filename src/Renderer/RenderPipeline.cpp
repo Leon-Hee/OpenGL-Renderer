@@ -36,7 +36,15 @@ void RenderPipeline::Render(
             {
                 if (auto* shadowPass = dynamic_cast<ShadowPass*>(pass))
                 {
+                    m_ShadowTimer.Begin();
                     shadowPass->Render(queue, lightSpaceMatrix);
+
+                    m_ShadowTimer.End();
+
+                    double ms = m_ShadowTimer.GetElapsedMilliseconds();
+
+                    std::cout << "Shadow GPU Time: " << ms << " ms" <<  std::endl;
+
                 }
             }
         }
@@ -57,11 +65,23 @@ void RenderPipeline::Render(
             {
                 if (auto* mainPass = dynamic_cast<MainPass*>(pass))
                 {
+                    m_MainTimer.Begin();
                     mainPass->Render(queue, camera, context);
+
+                    m_MainTimer.End();
+                    double ms = m_MainTimer.GetElapsedMilliseconds();
+
+                    std::cout << "Main GPU Time: " << ms << " ms" << std::endl;
                 }
                 else if (auto* transparentPass = dynamic_cast<TransparentPass*>(pass))
                 {
+                    m_TransparentTimer.Begin();
                     transparentPass->Render(queue, camera, context);
+
+                    m_TransparentTimer.End();
+                    double ms = m_TransparentTimer.GetElapsedMilliseconds();
+
+                    std::cout << "Transparent GPU Time: " << ms << " ms" << std::endl;
                 }
             }
             framebuffer.Unbind();
@@ -71,6 +91,7 @@ void RenderPipeline::Render(
             const auto& passes = batch.GetPasses();
 
             unsigned int inputTexture = framebuffer.GetColorAttachment();
+
 
             size_t postProcessIndex = 0;
             size_t postProcessCount = 0;
@@ -87,6 +108,9 @@ void RenderPipeline::Render(
             {
                 if (auto* ssaoPass = dynamic_cast<SSAOPass*>(pass))
                 {
+
+                    m_SSAOTimer.Begin();
+
                     ssaoPass->Render(
                         framebuffer.GetColorAttachment(),
                         framebuffer.GetDepthAttachment(),
@@ -96,10 +120,17 @@ void RenderPipeline::Render(
                         framebuffer.GetHeight()
                     );
 
+                    m_SSAOTimer.End();
+
+                    double ms = m_SSAOTimer.GetElapsedMilliseconds();
+
+                    std::cout << "SSAO GPU Time: " << ms << " ms\n";
+
                     inputTexture = ssaoPass->GetOutputTexture();
                 }
                 else if (auto* postPass = dynamic_cast<PostProcessPass*>(pass))
                 {
+                    
                     unsigned int targetFramebuffer;
 
                     if (postProcessIndex == postProcessCount - 1)
@@ -114,13 +145,16 @@ void RenderPipeline::Render(
                     {
                         targetFramebuffer = m_PostProcessFramebufferB.GetFramebuffer();
                     }
-
+                    m_PostProcessTimer.Begin();
                     postPass->Render(
                         inputTexture,
                         targetFramebuffer,
                         framebuffer.GetWidth(),
                         framebuffer.GetHeight()
                     );
+                    m_PostProcessTimer.End();
+                    double ms = m_PostProcessTimer.GetElapsedMilliseconds();
+                    std::cout << "PostProcess GPU Time: " << ms << " ms" << std::endl;
 
                     if (targetFramebuffer == m_PostProcessFramebufferA.GetFramebuffer())
                     {

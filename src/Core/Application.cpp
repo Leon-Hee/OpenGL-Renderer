@@ -179,6 +179,9 @@ void Application::Run()
         "../assets/shaders/ssao.frag"
     );
 
+    Texture diffuseTexture_window(
+        "../assets/textures/window.png"
+    );
     Texture diffuseTexture(
         "../assets/textures/WallDiffuse.png"
     );
@@ -202,11 +205,15 @@ void Application::Run()
         normalTexture
     );
 
+    Material windowMaterial(
+        shader,
+        diffuseTexture_window,
+        normalTexture
+    );
+
     floorMaterial.SetRenderType(RenderType::Opaque);
 
-    
-
-    // 设置为透明物体，进入 Transparent Queue
+    windowMaterial.SetRenderType(RenderType::Transparent);
     material.SetRenderType(RenderType::Opaque);
 
     Transform transform(
@@ -287,6 +294,15 @@ void Application::Run()
         vertices,
         sizeof(vertices),
         material,
+        vertexBufferLayout,
+        indices,
+        sizeof(indices)
+    );
+
+    Mesh mesh_2(
+        vertices,
+        sizeof(vertices),
+        windowMaterial,
         vertexBufferLayout,
         indices,
         sizeof(indices)
@@ -410,7 +426,7 @@ void Application::Run()
         queue.Clear();
 
         queue.Submit(mesh, transform2);
-        queue.Submit(mesh, transform);
+        queue.Submit(mesh_2, transform);
         queue.Submit(floorMesh, floorTransform);       
      
 

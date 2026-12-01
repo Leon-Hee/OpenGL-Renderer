@@ -52,6 +52,7 @@ add_executable(
     src/Renderer/RenderBatchType.h
     src/Renderer/Passes/TransparentPass.cpp
     src/Renderer/Passes/SSAOPass.cpp
+    src/Debug/GPUTimer.cpp
     
     
 )

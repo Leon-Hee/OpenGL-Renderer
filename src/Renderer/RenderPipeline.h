@@ -16,6 +16,8 @@
 #include "RenderBatchType.h"
 #include "Passes/TransparentPass.h"
 #include "Passes/SSAOPass.h"
+#include "../Debug/GPUTimer.h"
+
 
 
 
@@ -27,6 +29,11 @@ private:
     Framebuffer m_Framebuffer;
     Framebuffer m_PostProcessFramebufferA;
     Framebuffer m_PostProcessFramebufferB;
+    GPUTimer m_SSAOTimer;
+    GPUTimer m_ShadowTimer;
+    GPUTimer m_MainTimer;
+    GPUTimer m_TransparentTimer;
+    GPUTimer m_PostProcessTimer;
 public:
     RenderPipeline(
         Renderer& renderer,

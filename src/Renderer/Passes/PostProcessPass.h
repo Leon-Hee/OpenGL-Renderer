@@ -15,7 +15,11 @@ public:
     PostProcessPass(ScreenQuad& screenquad, Shader& shader, Renderer& renderer);
     ~PostProcessPass();
 
-    void Render(unsigned int inputTexture, unsigned int targetFramebuffer, int width, int height);
+    void Render(
+        unsigned int inputTexture,
+        unsigned int targetFramebuffer, 
+        int width, 
+        int height);
 };
 
 

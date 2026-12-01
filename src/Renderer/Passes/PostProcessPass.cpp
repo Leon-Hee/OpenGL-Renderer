@@ -12,7 +12,11 @@ PostProcessPass::~PostProcessPass()
 {
 }
 
-void PostProcessPass::Render(unsigned int inputTexture, unsigned int targetFramebuffer, int width, int height)
+void PostProcessPass::Render(
+    unsigned int inputTexture, 
+    unsigned int targetFramebuffer, 
+    int width, 
+    int height)
 {
     glBindFramebuffer(GL_FRAMEBUFFER, targetFramebuffer);
     m_Renderer.SetViewPort(0, 0, width, height);
@@ -32,5 +36,5 @@ void PostProcessPass::Render(unsigned int inputTexture, unsigned int targetFrame
 
     m_ScreenQuad.Draw();
 
-    
+    glBindTexture(GL_TEXTURE_2D, 0);
 }

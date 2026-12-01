@@ -17,6 +17,9 @@ private:
     Framebuffer m_Framebuffer;
     std::vector<glm::vec3> m_SampleKernel;
     void GenerateKernel();
+
+    unsigned int m_NoiseTexture;
+    void GenerateNoiseTexture();
 public:
     SSAOPass(
         ScreenQuad& screenquad,

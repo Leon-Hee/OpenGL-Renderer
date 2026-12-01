@@ -12,9 +12,11 @@ SSAOPass::SSAOPass(
     m_ScreenQuad(screenquad),
     m_Shader(shader),
     m_Renderer(renderer),
-    m_Framebuffer(width, height)
+    m_Framebuffer(width, height),
+    m_NoiseTexture(0)
 {
     GenerateKernel();
+    GenerateNoiseTexture();
 }
 
 SSAOPass::~SSAOPass()
@@ -48,6 +50,7 @@ void SSAOPass::Render(
     m_Shader.SetInt("colorTexture", 0);
     m_Shader.SetInt("depthTexture", 1);
     m_Shader.SetInt("normalTexture", 2);
+    m_Shader.SetInt("noiseTexture", 3);
 
     m_Shader.SetMat4("projection", projection);
     for(int i = 0; i < 64; i++) {
@@ -76,7 +79,14 @@ void SSAOPass::Render(
         normalTexture
     );
 
+    glActiveTexture(GL_TEXTURE3);
+    glBindTexture(
+        GL_TEXTURE_2D,
+        m_NoiseTexture
+    );
+
     m_ScreenQuad.Draw();
+    m_Framebuffer.Unbind();
 }
 
 unsigned int SSAOPass::GetOutputTexture()
@@ -108,4 +118,62 @@ void SSAOPass::GenerateKernel() // 随机半球方向 → 归一化 → 非线�
 
         m_SampleKernel.push_back(sample);
     }
+}
+
+
+void SSAOPass::GenerateNoiseTexture() // 生成16个方向使得采样多样化
+{
+    std::mt19937 rng(42);
+    std::uniform_real_distribution<float> randomFloat(-1.0f, 1.0f);
+
+    std::vector<glm::vec3> noiseData;
+
+    for(int i = 0; i < 16; i++) {
+        noiseData.emplace_back(
+            randomFloat(rng),
+            randomFloat(rng),
+            0.0f
+        );
+    }
+
+    glGenTextures(1, &m_NoiseTexture);
+    glBindTexture(GL_TEXTURE_2D, m_NoiseTexture);
+
+    glTexImage2D(
+        GL_TEXTURE_2D,
+        0,
+        GL_RGB16F,
+        4,
+        4,
+        0,
+        GL_RGB,
+        GL_FLOAT,
+        noiseData.data()
+    );
+
+    glTexParameteri(
+        GL_TEXTURE_2D,
+        GL_TEXTURE_MAG_FILTER,
+        GL_NEAREST
+    );
+
+    glTexParameteri(
+        GL_TEXTURE_2D,
+        GL_TEXTURE_MIN_FILTER,
+        GL_NEAREST
+    );
+
+    glTexParameteri(
+        GL_TEXTURE_2D,
+        GL_TEXTURE_WRAP_S,
+        GL_REPEAT
+    );
+
+    glTexParameteri(
+        GL_TEXTURE_2D,
+        GL_TEXTURE_WRAP_T,
+        GL_REPEAT
+    );
+
+    glBindTexture(GL_TEXTURE_2D, 0);
 }
