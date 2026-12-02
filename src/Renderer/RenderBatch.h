@@ -1,6 +1,6 @@
 #pragma once 
 
-#include "Passes/RenderPass.h"
+#include "../Passes/RenderPass.h"
 #include "vector"
 #include "string"
 #include "RenderBatchType.h"

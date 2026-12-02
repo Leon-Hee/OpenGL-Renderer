@@ -26,6 +26,8 @@ void RenderPipeline::Render(
     Framebuffer& framebuffer
 )
 {
+   
+
     for (size_t i = 0; i < m_Batches.size(); ++i)
     {
         RenderBatch& batch = *m_Batches[i];
@@ -41,12 +43,12 @@ void RenderPipeline::Render(
 
                     m_ShadowTimer.End();
 
-                    double ms = m_ShadowTimer.GetElapsedMilliseconds();
+                    m_ShadowGpuTime = m_ShadowTimer.GetElapsedMilliseconds();
 
-                    std::cout << "Shadow GPU Time: " << ms << " ms" <<  std::endl;
 
                 }
             }
+        
         }
         else if (batch.GetType() == RenderBatchType::Scene)
         {
@@ -69,9 +71,9 @@ void RenderPipeline::Render(
                     mainPass->Render(queue, camera, context);
 
                     m_MainTimer.End();
-                    double ms = m_MainTimer.GetElapsedMilliseconds();
+                    m_MainGpuTime = m_MainTimer.GetElapsedMilliseconds();
 
-                    std::cout << "Main GPU Time: " << ms << " ms" << std::endl;
+                    
                 }
                 else if (auto* transparentPass = dynamic_cast<TransparentPass*>(pass))
                 {
@@ -79,9 +81,9 @@ void RenderPipeline::Render(
                     transparentPass->Render(queue, camera, context);
 
                     m_TransparentTimer.End();
-                    double ms = m_TransparentTimer.GetElapsedMilliseconds();
+                    m_TransparentGpuTime = m_TransparentTimer.GetElapsedMilliseconds();
 
-                    std::cout << "Transparent GPU Time: " << ms << " ms" << std::endl;
+                    
                 }
             }
             framebuffer.Unbind();
@@ -122,9 +124,9 @@ void RenderPipeline::Render(
 
                     m_SSAOTimer.End();
 
-                    double ms = m_SSAOTimer.GetElapsedMilliseconds();
+                    m_SSAOGpuTime = m_SSAOTimer.GetElapsedMilliseconds();
 
-                    std::cout << "SSAO GPU Time: " << ms << " ms\n";
+                    
 
                     inputTexture = ssaoPass->GetOutputTexture();
                 }
@@ -153,8 +155,8 @@ void RenderPipeline::Render(
                         framebuffer.GetHeight()
                     );
                     m_PostProcessTimer.End();
-                    double ms = m_PostProcessTimer.GetElapsedMilliseconds();
-                    std::cout << "PostProcess GPU Time: " << ms << " ms" << std::endl;
+                    m_PostProcessGpuTime = m_PostProcessTimer.GetElapsedMilliseconds();
+                    
 
                     if (targetFramebuffer == m_PostProcessFramebufferA.GetFramebuffer())
                     {
@@ -170,6 +172,10 @@ void RenderPipeline::Render(
             }
         }
     }
+
+    m_TotalGpuTime = m_ShadowGpuTime + m_MainGpuTime + m_TransparentGpuTime + m_SSAOGpuTime + m_PostProcessGpuTime;
+    
+    
 }
 
 void RenderPipeline::Resize(int width, int height)
@@ -193,4 +199,74 @@ RenderBatch& RenderPipeline::GetBatch(size_t index)
 size_t RenderPipeline::GetBatchCount() const
 {
     return m_Batches.size();
+}
+
+double RenderPipeline::GetShadowGpuTime() const
+{
+    return m_ShadowGpuTime;
+}
+
+double RenderPipeline::GetMainGpuTime() const
+{
+    return m_MainGpuTime;
+}
+
+double RenderPipeline::GetTransparentGpuTime() const
+{
+    return m_TransparentGpuTime;
+}
+
+double RenderPipeline::GetSSAOGpuTime() const
+{
+    return m_SSAOGpuTime;
+}
+
+double RenderPipeline::GetPostProcessGpuTime() const
+{
+    return m_PostProcessGpuTime;
+}
+
+double RenderPipeline::GetTotalGpuTime() const
+{
+    return m_TotalGpuTime;
+}
+
+void RenderPipeline::SetShadowEnabled(bool enabled)
+{
+    m_EnableShadow = enabled;
+}
+
+void RenderPipeline::SetSSAOEnabled(bool enabled)
+{
+    m_EnableSSAO = enabled;
+}
+
+void RenderPipeline::SetTransparentEnabled(bool enabled)
+{
+    m_EnableTransparent = enabled;
+}
+
+void RenderPipeline::SetPostProcessEnabled(bool enabled)
+{
+    m_EnablePostProcess = enabled;
+}
+
+bool RenderPipeline::IsShadowEnabled() const
+{
+    return m_EnableShadow;
+}
+
+bool RenderPipeline::IsSSAOEnabled() const
+{
+    return m_EnableSSAO;
+}
+
+bool RenderPipeline::IsTransparentEnabled() const
+{
+    return m_EnableTransparent;
+}
+
+bool RenderPipeline::IsPostProcessEnabled() const
+{
+    return m_EnablePostProcess;
 }

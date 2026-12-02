@@ -20,12 +20,17 @@ uniform float u_LightInnerCutoff;
 uniform float u_LightOuterCutoff;
 uniform vec3 u_LightColor;
 
+uniform bool u_ShadowEnabled;
+
 uniform sampler2D u_DiffuseTexture;
 uniform sampler2D u_NormalTexture;
 uniform sampler2D u_ShadowMap;
 
 void main()
 {
+   float shadow = 0.0;
+
+
     vec3 shadowCoords =
         v_LightSpacePosition.xyz /
         v_LightSpacePosition.w;
@@ -33,63 +38,30 @@ void main()
     shadowCoords =
         shadowCoords * 0.5 + 0.5;
 
-    float shadowDepth =
-        texture(
-            u_ShadowMap,
-            shadowCoords.xy
-        ).r;
-
-
-
-    float currentDepth =
-        shadowCoords.z;
-
-    float bias = 0.005;
-
-    float shadow = 0.0;
-
     if (
-
         shadowCoords.x >= 0.0 &&
-
         shadowCoords.x <= 1.0 &&
-
         shadowCoords.y >= 0.0 &&
-
         shadowCoords.y <= 1.0 &&
-
         shadowCoords.z >= 0.0 &&
-
         shadowCoords.z <= 1.0
-
     )
-
     {
-
         float shadowDepth =
-
             texture(
-
                 u_ShadowMap,
-
                 shadowCoords.xy
-
             ).r;
 
         float currentDepth =
-
             shadowCoords.z;
 
         float bias = 0.0001;
 
         if (currentDepth > shadowDepth + bias)
-
         {
-
             shadow = 1.0;
-
         }
-
     }
 
     // 1. 从 Normal Map 采样 Tangent-space Normal

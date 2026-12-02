@@ -1,5 +1,5 @@
 #pragma once
-#include "Light.h"
+#include "../Scene/Light.h"
 #include "glm/glm.hpp"
 
 
@@ -12,4 +12,6 @@ struct DrawContext
     unsigned int shadowMap;
 
     const Light& light;
+
+    bool shadowEnabled = true;
 };

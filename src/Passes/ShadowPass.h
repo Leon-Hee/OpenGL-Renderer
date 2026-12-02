@@ -1,9 +1,9 @@
 #pragma once
-#include "ShadowMap.h"
-#include "Resources/Shader.h"
-#include "RenderQueue.h"
-#include "../Renderer/Passes/RenderPass.h"
-#include "Renderer.h"
+#include "../Graphics/ShadowMap.h"
+#include "../Resources/Shader.h"
+#include "../Renderer/RenderQueue.h"
+#include "RenderPass.h"
+#include "../Renderer/Renderer.h"
 
 
 class ShadowPass : public RenderPass

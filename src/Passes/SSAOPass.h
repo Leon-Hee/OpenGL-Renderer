@@ -1,10 +1,11 @@
 #pragma once
 
-#include "../Framebuffer.h"
-#include "../ScreenQuad.h"
+#include "../Graphics/Framebuffer.h"
+#include "../Graphics/ScreenQuad.h"
 #include "../Resources/Shader.h"
 #include "RenderPass.h"
-#include "../Renderer.h"
+#include "../Renderer/Renderer.h"
+#include "../Passes/SSAOPass.h"
 #include "glm/glm.hpp"
 #include <vector>
 

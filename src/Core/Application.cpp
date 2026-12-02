@@ -123,17 +123,6 @@ void Application::Run()
 
     editor.Init(window.GetNativeWindow());
 
-    std::cout << "OpenGL Version: "
-              << glGetString(GL_VERSION)
-              << std::endl;
-
-    std::cout << "GLSL Version: "
-              << glGetString(GL_SHADING_LANGUAGE_VERSION)
-              << std::endl;
-
-    std::cout << "Renderer: "
-              << glGetString(GL_RENDERER)
-              << std::endl;
 
     int framebufferWidth = 0;
     int framebufferHeight = 0;
@@ -382,14 +371,6 @@ void Application::Run()
     post.AddPass(ssaoPass);
     post.AddPass(postProcessPass);
     
-
-    
-
-    for(size_t i = 0; i < renderPipeline.GetBatchCount(); ++i)
-    {
-        std::cout << renderPipeline.GetBatch(i).GetName() << std::endl;
-        std::cout << renderPipeline.GetBatch(i).GetPassCount() << std::endl;
-    }
  
     while(!window.ShouldClose()) 
     {
@@ -445,7 +426,7 @@ void Application::Run()
 
         
 
-        editor.Draw();
+        editor.Draw(renderPipeline, deltaTime);
 
         editor.EndFrame();
 

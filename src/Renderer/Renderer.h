@@ -1,10 +1,10 @@
 #pragma once
-#include "Resources/Mesh.h"
-#include "Transform.h"
-#include "Camera.h"
+#include "../Resources/Mesh.h"
+#include "../Scene/Transform.h"
+#include "../Core/Camera.h"
 #include "RenderType.h"
 #include "RenderQueue.h"
-#include "Light.h"
+#include "../Scene/Light.h"
 #include <vector>
 #include "DrawContext.h"
 

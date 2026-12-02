@@ -47,6 +47,10 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
         "u_ShadowMap",
         2
     );
+    material.SetInt(
+        "u_ShadowEnabled",
+        context.shadowEnabled ? 1 : 0
+    );
     if (context.light.GetType() == LightType::Directional)
     {
         material.SetInt("u_LightType", 0);

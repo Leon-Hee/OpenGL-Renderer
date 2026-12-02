@@ -12,49 +12,60 @@ add_compile_definitions(GL_SILENCE_DEPRECATION)
 
 add_executable(
     LeonsRenderer
+
+    # ImGui
     third_party/imgui/imgui.cpp
     third_party/imgui/imgui_draw.cpp
     third_party/imgui/imgui_tables.cpp
     third_party/imgui/imgui_widgets.cpp
     third_party/imgui/backends/imgui_impl_glfw.cpp
     third_party/imgui/backends/imgui_impl_opengl3.cpp
-    
+
+    # Core
     src/main.cpp
     src/Core/Application.cpp
     src/Core/Window.cpp
+    src/Core/Camera.cpp
+
+    # Renderer
     src/Renderer/Renderer.cpp
-    src/Renderer/Resources/VertexBuffer.cpp
-    src/Renderer/Resources/VertexArray.cpp
-    src/Editor/Editor.cpp
+    src/Renderer/RenderQueue.cpp
+    src/Renderer/RenderBatch.cpp
+    src/Renderer/RenderPipeline.cpp
+
+    # Resources
+    src/Resources/VertexBuffer.cpp
+    src/Resources/VertexArray.cpp
+    src/Resources/VertexBufferLayout.cpp
+    src/Resources/IndexBuffer.cpp
+    src/Resources/Shader.cpp
+    src/Resources/Texture.cpp
+    src/Resources/Material.cpp
+    src/Resources/Mesh.cpp
+
+    # Graphics
+    src/Graphics/Framebuffer.cpp
+    src/Graphics/ScreenQuad.cpp
+    src/Graphics/ShadowMap.cpp
+
+    # Passes
+    src/Passes/MainPass.cpp
+    src/Passes/ShadowPass.cpp
+    src/Passes/PostProcessPass.cpp
+    src/Passes/TransparentPass.cpp
+    src/Passes/SSAOPass.cpp
+
+    # Scene
     src/Scene/Scene.cpp
     src/Scene/Entity.cpp
-    src/Renderer/Resources/Shader.cpp
-    src/Renderer/Resources/Texture.cpp
-    src/Renderer/Resources/Material.cpp
-    src/Renderer/Resources/Mesh.cpp
-    src/Renderer/Resources/VertexBufferLayout.cpp
-    src/Renderer/Camera.cpp
-    src/Renderer/Transform.cpp
-    src/Renderer/Resources/IndexBuffer.cpp
-    src/Renderer/RenderType.h
-    src/Renderer/RenderQueue.cpp
-    src/Renderer/Light.cpp
-    src/Renderer/ShadowMap.cpp
-    src/Renderer/ShadowPass.cpp
-    src/Renderer/MainPass.cpp
-    src/Renderer/DrawContext.h
-    src/Renderer/Framebuffer.cpp
-    src/Renderer/ScreenQuad.cpp
-    src/Renderer/Passes/PostProcessPass.cpp
-    src/Renderer/Passes/RenderPass.h
-    src/Renderer/RenderPipeline.cpp
-    src/Renderer/RenderBatch.cpp
-    src/Renderer/RenderBatchType.h
-    src/Renderer/Passes/TransparentPass.cpp
-    src/Renderer/Passes/SSAOPass.cpp
+    src/Scene/Light.cpp
+    src/Scene/Transform.cpp
+
+    # Debug
     src/Debug/GPUTimer.cpp
-    
-    
+
+    # Editor
+    src/Editor/Editor.cpp
 )
 
 target_include_directories(LeonsRenderer PRIVATE
@@ -63,8 +74,7 @@ target_include_directories(LeonsRenderer PRIVATE
     /opt/homebrew/opt/glm/include
 )
 
-target_link_libraries(LeonsRenderer PRIVATE 
+target_link_libraries(LeonsRenderer PRIVATE
     glfw
     ${OPENGL_FRAMEWORK}
 )
-

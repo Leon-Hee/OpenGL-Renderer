@@ -1,7 +1,7 @@
 #pragma once
 #include "Shader.h"
 #include "Texture.h"
-#include "../RenderType.h"
+#include "../Renderer/RenderType.h"
 #include <string>
 
 

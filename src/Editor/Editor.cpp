@@ -33,7 +33,7 @@ void Editor::BeginFrame()
     ImGui::NewFrame();
 }
 
-void Editor::Draw()
+void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime)
 {
     // =========================
     // Main Menu Bar
@@ -86,85 +86,45 @@ void Editor::Draw()
     ImGui::EndMainMenuBar();
 
 
-    // =========================
-    // Scene Hierarchy
-    // =========================
-    ImGui::Begin("场景层级");
-
-    if (ImGui::TreeNode("场景"))
-
-    {
-
-        ImGui::BulletText("相机");
-
-        ImGui::BulletText("立方体");
-
-        ImGui::BulletText("灯光");
-
-        ImGui::TreePop();
-
-    }
-
-    ImGui::End();
+    ImGui::Begin("GPU Profiling");
 
 
-    // =========================
-    // Inspector
-    // =========================
-    ImGui::Begin("检视器");
-
-    ImGui::Text("立方体");
-    ImGui::Separator();
-
-    if (ImGui::CollapsingHeader("变换"))
-    {
-        static float position[3] = {0.0f, 0.0f, 0.0f};
-        static float rotation[3] = {0.0f, 0.0f, 0.0f};
-        static float scale[3] = {1.0f, 1.0f, 1.0f};
-
-        ImGui::DragFloat3("位置", position, 0.1f);
-        ImGui::DragFloat3("旋转", rotation, 1.0f);
-        ImGui::DragFloat3("缩放", scale, 0.1f);
-    }
-
-    if (ImGui::CollapsingHeader("材质"))
-    {
-        ImGui::Text("Shader");
-        ImGui::Text("颜色");
-    }
-
-    if (ImGui::CollapsingHeader("网格"))
-    {
-        ImGui::Text("Cube Mesh");
-        ImGui::Text("Vertices: 36");
-    }
-
-    ImGui::End();
-
-
-    // =========================
-    // Viewport
-    // =========================
-    ImGui::Begin("视口");
-
-    ImGui::Text("Rendering Viewport");
+    ImGui::Text("Frame Time: %.3f ms", deltaTime * 1000.0f);
+    ImGui::Text("FPS: %.1f", 1.0f / deltaTime);
 
     ImGui::Separator();
 
-    ImGui::Text("OpenGL 4.1");
-    ImGui::Text("Renderer: Apple M5");
+    ImGui::Text(
+        "Shadow: %.3f ms",
+        renderPipeline.GetShadowGpuTime()
+    );
 
-    ImGui::End();
+    ImGui::Text(
+    "Main: %.3f ms",
+    renderPipeline.GetMainGpuTime()
+    );
 
+    ImGui::Text(
+        "Transparent: %.3f ms",
+        renderPipeline.GetTransparentGpuTime()
+    );
 
-    // =========================
-    // Status Bar
-    // =========================
-    ImGui::Begin("状态");
+    ImGui::Text(
+        "SSAO: %.3f ms",
+        renderPipeline.GetSSAOGpuTime()
+    );
 
-    ImGui::Text("状态：正常");
-    ImGui::SameLine();
-    ImGui::Text("FPS: 60");
+    ImGui::Text(
+        "PostProcess: %.3f ms",
+        renderPipeline.GetPostProcessGpuTime()
+    );
+
+    ImGui::Separator();
+
+    ImGui::Text(
+        "GPU Total: %.3f ms",
+        renderPipeline.GetTotalGpuTime()
+    );
 
     ImGui::End();
 }

@@ -1,11 +1,11 @@
 #pragma once
-#include "RenderQueue.h"
-#include "Renderer.h"
-#include "Camera.h"
-#include "Light.h"
-#include "DrawContext.h"
+#include "../Renderer/RenderQueue.h"
+#include "../Renderer/Renderer.h"
+#include "../Core/Camera.h"
+#include "../Scene/Light.h"
+#include "../Renderer/DrawContext.h"
 #include <iostream>
-#include "../Renderer/Passes/RenderPass.h"
+#include "RenderPass.h"
 
 class MainPass : public RenderPass
 {

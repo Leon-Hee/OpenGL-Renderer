@@ -1,9 +1,9 @@
 #pragma once 
 
-#include "Resources/Mesh.h"
-#include "Transform.h"
+#include "../Resources/Mesh.h"
+#include "../Scene/Transform.h"
 #include <vector>
-#include "Camera.h"
+#include "../Core/Camera.h"
 
 struct RenderItem
 {

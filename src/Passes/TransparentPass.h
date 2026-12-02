@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../RenderQueue.h"
-#include "../Renderer.h"
-#include "../Camera.h"
-#include "../DrawContext.h"
+#include "../Renderer/RenderQueue.h"
+#include "../Renderer/Renderer.h"
+#include "../Core/Camera.h"
+#include "../Renderer/DrawContext.h"
 #include "RenderPass.h"
 
 class TransparentPass : public RenderPass

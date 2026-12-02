@@ -1,22 +1,22 @@
 #pragma once
 #include <OpenGL/gl3.h>
-#include "ShadowPass.h"
-#include "MainPass.h"
-#include "Passes/PostProcessPass.h"
+#include "../Passes/ShadowPass.h"
+#include "../Passes/MainPass.h"
+#include "../Passes/PostProcessPass.h"
 #include "RenderQueue.h"
-#include "Camera.h"
+#include "../Core/Camera.h"
 #include <glm/glm.hpp>
 #include "DrawContext.h"
-#include "Framebuffer.h"
+#include "../Graphics/Framebuffer.h"
 #include "Renderer.h"
-#include "Framebuffer.h"
 #include "RenderBatch.h"
 #include <vector>
 #include <memory>
 #include "RenderBatchType.h"
-#include "Passes/TransparentPass.h"
-#include "Passes/SSAOPass.h"
+#include "../Passes/TransparentPass.h"
+#include "../Passes/SSAOPass.h"
 #include "../Debug/GPUTimer.h"
+
 
 
 
@@ -34,6 +34,16 @@ private:
     GPUTimer m_MainTimer;
     GPUTimer m_TransparentTimer;
     GPUTimer m_PostProcessTimer;
+    double m_ShadowGpuTime ;
+    double m_MainGpuTime ;
+    double m_TransparentGpuTime ;
+    double m_SSAOGpuTime ;
+    double m_PostProcessGpuTime ;
+    double m_TotalGpuTime ;
+    bool m_EnableShadow = true;
+    bool m_EnableSSAO = true;
+    bool m_EnableTransparent = true;
+    bool m_EnablePostProcess = true;
 public:
     RenderPipeline(
         Renderer& renderer,
@@ -58,6 +68,23 @@ public:
     RenderBatch& AddBatch(const std::string& name, RenderBatchType type);
     RenderBatch& GetBatch(size_t index);
     size_t GetBatchCount() const;
+
+    double GetShadowGpuTime() const;
+    double GetMainGpuTime() const;
+    double GetTransparentGpuTime() const;
+    double GetSSAOGpuTime() const;
+    double GetPostProcessGpuTime() const;
+    double GetTotalGpuTime() const;
+
+    void SetShadowEnabled(bool enabled);
+    void SetSSAOEnabled(bool enabled);
+    void SetTransparentEnabled(bool enabled);
+    void SetPostProcessEnabled(bool enabled);
+
+    bool IsShadowEnabled() const;
+    bool IsSSAOEnabled() const;
+    bool IsTransparentEnabled() const;
+    bool IsPostProcessEnabled() const;
 };
 
 
