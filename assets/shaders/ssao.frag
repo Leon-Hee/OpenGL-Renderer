@@ -159,8 +159,9 @@ void main()
     float ao =
         1.0 - occlusion;
 
-    FragColor =
-        vec4(color * ao, 1.0);
+    // FragColor = vec4(color * ao, 1.0);
+    FragColor = vec4(vec3(ao), 1.0);
+    // FragColor = vec4(normal * 0.5 + 0.5, 1.0);
 
 #endif
 }

@@ -22,10 +22,20 @@ void RenderPipeline::Render(
     RenderQueue& queue,
     Camera& camera,
     const glm::mat4& lightSpaceMatrix,
-    const DrawContext& context,
-    Framebuffer& framebuffer
+    const DrawContext& context
 )
 {
+    Framebuffer& framebuffer = m_Framebuffer;
+
+    m_ShadowGpuTime = 0.0;
+    m_MainGpuTime = 0.0;
+    m_TransparentGpuTime = 0.0;
+    m_SSAOGpuTime = 0.0;
+    m_PostProcessGpuTime = 0.0;
+
+    DrawContext drawContext = context;
+    drawContext.shadowEnabled = m_EnableShadow;
+
    
 
     for (size_t i = 0; i < m_Batches.size(); ++i)
@@ -34,6 +44,8 @@ void RenderPipeline::Render(
 
         if (batch.GetType() == RenderBatchType::Shadow)
         {
+            if (!m_EnableShadow) continue;
+
             for (RenderPass* pass : batch.GetPasses())
             {
                 if (auto* shadowPass = dynamic_cast<ShadowPass*>(pass))
@@ -68,7 +80,7 @@ void RenderPipeline::Render(
                 if (auto* mainPass = dynamic_cast<MainPass*>(pass))
                 {
                     m_MainTimer.Begin();
-                    mainPass->Render(queue, camera, context);
+                    mainPass->Render(queue, camera, drawContext);
 
                     m_MainTimer.End();
                     m_MainGpuTime = m_MainTimer.GetElapsedMilliseconds();
@@ -77,8 +89,10 @@ void RenderPipeline::Render(
                 }
                 else if (auto* transparentPass = dynamic_cast<TransparentPass*>(pass))
                 {
+                    if (!m_EnableTransparent) continue;
+
                     m_TransparentTimer.Begin();
-                    transparentPass->Render(queue, camera, context);
+                    transparentPass->Render(queue, camera, drawContext);
 
                     m_TransparentTimer.End();
                     m_TransparentGpuTime = m_TransparentTimer.GetElapsedMilliseconds();
@@ -90,9 +104,12 @@ void RenderPipeline::Render(
         }
         else if (batch.GetType() == RenderBatchType::PostProcess)
         {
+            
             const auto& passes = batch.GetPasses();
 
             unsigned int inputTexture = framebuffer.GetColorAttachment();
+            unsigned int inputFramebuffer = framebuffer.GetFramebuffer();
+            bool wroteToScreen = false;
 
 
             size_t postProcessIndex = 0;
@@ -111,6 +128,9 @@ void RenderPipeline::Render(
                 if (auto* ssaoPass = dynamic_cast<SSAOPass*>(pass))
                 {
 
+                    if(!m_EnableSSAO) continue;
+                    
+                    m_Renderer.SetBlend(false);
                     m_SSAOTimer.Begin();
 
                     ssaoPass->Render(
@@ -129,11 +149,14 @@ void RenderPipeline::Render(
                     
 
                     inputTexture = ssaoPass->GetOutputTexture();
+                    inputFramebuffer = ssaoPass->GetOutputFramebuffer();
                 }
                 else if (auto* postPass = dynamic_cast<PostProcessPass*>(pass))
                 {
-                    
+                    if(!m_EnablePostProcess) continue;
                     unsigned int targetFramebuffer;
+
+                    m_Renderer.SetBlend(false);
 
                     if (postProcessIndex == postProcessCount - 1)
                     {
@@ -157,18 +180,34 @@ void RenderPipeline::Render(
                     m_PostProcessTimer.End();
                     m_PostProcessGpuTime = m_PostProcessTimer.GetElapsedMilliseconds();
                     
+                    if(targetFramebuffer == 0){
+                        wroteToScreen = true;
+                    }
 
                     if (targetFramebuffer == m_PostProcessFramebufferA.GetFramebuffer())
                     {
                         inputTexture = m_PostProcessFramebufferA.GetColorAttachment();
+                        inputFramebuffer = m_PostProcessFramebufferA.GetFramebuffer();
                     }
                     else if (targetFramebuffer == m_PostProcessFramebufferB.GetFramebuffer())
                     {
                         inputTexture = m_PostProcessFramebufferB.GetColorAttachment();
+                        inputFramebuffer = m_PostProcessFramebufferB.GetFramebuffer();
                     }
 
                     ++postProcessIndex;
                 }
+            }
+            if (!wroteToScreen)
+            {
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, inputFramebuffer);
+                glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+                glBlitFramebuffer(
+                    0, 0, framebuffer.GetWidth(), framebuffer.GetHeight(),
+                    0, 0, framebuffer.GetWidth(), framebuffer.GetHeight(),
+                    GL_COLOR_BUFFER_BIT, GL_NEAREST
+                );
+                glBindFramebuffer(GL_FRAMEBUFFER, 0);
             }
         }
     }
@@ -183,6 +222,10 @@ void RenderPipeline::Resize(int width, int height)
     m_Framebuffer.Resize(width, height);
     m_PostProcessFramebufferA.Resize(width, height);
     m_PostProcessFramebufferB.Resize(width, height);
+    for (auto& batch : m_Batches)
+        for (RenderPass* pass : batch->GetPasses())
+            if (auto* ssao = dynamic_cast<SSAOPass*>(pass))
+                ssao->Resize(width, height);
 }
 
 RenderBatch& RenderPipeline::AddBatch(const std::string& name, RenderBatchType type)

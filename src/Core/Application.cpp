@@ -2,6 +2,7 @@
 
 Camera* Application::s_Camera = nullptr;
 RenderPipeline* Application::s_RenderPipeline = nullptr;
+bool Application::s_UIMode = false;
 
 void Application::SetRenderPipeline(RenderPipeline* renderPipeline)
 {
@@ -55,7 +56,7 @@ void Application::MouseCallBack( // // 通过 GLFW 窗口的 UserPointer 将 Cam
     double yPos
 )
 {
-    
+    if (s_UIMode) return;
     Camera* camera =
         static_cast<Camera*>(
             glfwGetWindowUserPointer(glfwWindow)
@@ -76,6 +77,22 @@ void Application::ProcessInput(Window& window) {
         window.SetShouldClose(true);
 
     }
+
+    static bool s_WasTabPressed = false;
+    bool tab = glfwGetKey(window.GetNativeWindow(), GLFW_KEY_TAB) == GLFW_PRESS;
+    if (tab && !s_WasTabPressed)
+    {
+        s_UIMode = !s_UIMode;
+        glfwSetInputMode(
+            window.GetNativeWindow(),
+            GLFW_CURSOR,
+            s_UIMode ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED
+        );
+        if(!s_UIMode && s_Camera) {
+            s_Camera->ResetMouse();
+        }
+    }
+    s_WasTabPressed = tab;
 }
 
 void Application::FramebufferSizeCallback(GLFWwindow* window, int width, int height)
@@ -171,6 +188,10 @@ void Application::Run()
     Texture diffuseTexture_window(
         "../assets/textures/window.png"
     );
+    Texture normalTexture_window(
+        "../assets/textures/window_normal.jpg"
+    );
+
     Texture diffuseTexture(
         "../assets/textures/WallDiffuse.png"
     );
@@ -197,7 +218,7 @@ void Application::Run()
     Material windowMaterial(
         shader,
         diffuseTexture_window,
-        normalTexture
+        normalTexture_window
     );
 
     floorMaterial.SetRenderType(RenderType::Opaque);
@@ -300,10 +321,7 @@ void Application::Run()
     
 
     renderer.SetClearColor(
-        0.0f,
-        0.0f,
-        0.0f,
-        1.0f
+        0.2, 0.4, 0.8, 1.0
     );
 
 
@@ -400,8 +418,10 @@ void Application::Run()
             shadowMap.GetDepthTexture(),
             light
         };
+
         
         
+        renderer.BeginFrame();
         
 
         queue.Clear();
@@ -419,8 +439,7 @@ void Application::Run()
             queue,
             camera,
             lightSpaceMatrix,
-            context,
-            framebuffer
+            context
         );
         
 

@@ -14,4 +14,5 @@ struct DrawContext
     const Light& light;
 
     bool shadowEnabled = true;
+    bool ssaoEnabled = true;
 };

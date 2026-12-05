@@ -35,6 +35,7 @@ class Application
 private:
     static RenderPipeline* s_RenderPipeline;
     static Camera* s_Camera;
+    static bool s_UIMode;
 public:
     Application();
     ~Application();

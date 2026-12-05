@@ -177,3 +177,13 @@ void SSAOPass::GenerateNoiseTexture() // 生成16个方向使得采样多样化
 
     glBindTexture(GL_TEXTURE_2D, 0);
 }
+
+unsigned int SSAOPass::GetOutputFramebuffer() const
+{
+    return m_Framebuffer.GetFramebuffer();
+}
+
+void SSAOPass::Resize(int width, int height)
+{
+    m_Framebuffer.Resize(width, height);
+}

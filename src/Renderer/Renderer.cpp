@@ -3,7 +3,11 @@
 
 void Renderer::BeginFrame() 
 {
-
+    SetDepthTest(true);
+    SetDepthWrite(true);
+    SetBlend(false);
+    SetFaceCulling(true);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 }
 
 void Renderer::Clear()

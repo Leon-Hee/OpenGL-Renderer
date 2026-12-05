@@ -42,4 +42,7 @@ public:
     );
 
     unsigned int GetOutputTexture();
+    unsigned int GetOutputFramebuffer() const;
+    void Resize(int width, int height);
+
 };

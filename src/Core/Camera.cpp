@@ -154,3 +154,8 @@ void Camera::SetViewportSize(float width, float height)
         m_Zfar
     );
 }
+
+void Camera::ResetMouse()
+{
+    m_FirstMouse = true;
+}

@@ -127,6 +127,34 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime)
     );
 
     ImGui::End();
+
+    ImGui::Begin("Render Settings");
+
+    bool shadow = renderPipeline.IsShadowEnabled();
+    if (ImGui::Checkbox("Shadow", &shadow))
+    {
+        renderPipeline.SetShadowEnabled(shadow);
+    }
+
+    bool ssao = renderPipeline.IsSSAOEnabled();
+    if (ImGui::Checkbox("SSAO", &ssao))
+    {
+        renderPipeline.SetSSAOEnabled(ssao);
+    }
+
+    bool transparent = renderPipeline.IsTransparentEnabled();
+    if (ImGui::Checkbox("Transparent", &transparent))
+    {
+        renderPipeline.SetTransparentEnabled(transparent);
+    }
+
+    bool postProcess = renderPipeline.IsPostProcessEnabled();
+    if(ImGui::Checkbox("PostProcess", &postProcess))
+    {
+        renderPipeline.SetPostProcessEnabled(postProcess);
+    }
+
+    ImGui::End();
 }
 
 void Editor::EndFrame()

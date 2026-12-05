@@ -34,12 +34,12 @@ private:
     GPUTimer m_MainTimer;
     GPUTimer m_TransparentTimer;
     GPUTimer m_PostProcessTimer;
-    double m_ShadowGpuTime ;
-    double m_MainGpuTime ;
-    double m_TransparentGpuTime ;
-    double m_SSAOGpuTime ;
-    double m_PostProcessGpuTime ;
-    double m_TotalGpuTime ;
+    double m_ShadowGpuTime = 0.0;
+    double m_MainGpuTime = 0.0;
+    double m_TransparentGpuTime = 0.0;
+    double m_SSAOGpuTime = 0.0;
+    double m_PostProcessGpuTime = 0.0;
+    double m_TotalGpuTime = 0.0;
     bool m_EnableShadow = true;
     bool m_EnableSSAO = true;
     bool m_EnableTransparent = true;
@@ -54,10 +54,9 @@ public:
 
     void Render(
         RenderQueue& queue, 
-    Camera& camera, 
-    const glm::mat4& lightSpaceMatrix, 
-    const DrawContext& context, 
-    Framebuffer& framebuffer
+        Camera& camera, 
+        const glm::mat4& lightSpaceMatrix, 
+        const DrawContext& context
     );
 
     void Resize(

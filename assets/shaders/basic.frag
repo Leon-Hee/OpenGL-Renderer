@@ -38,7 +38,7 @@ void main()
     shadowCoords =
         shadowCoords * 0.5 + 0.5;
 
-    if (
+    if (u_ShadowEnabled && 
         shadowCoords.x >= 0.0 &&
         shadowCoords.x <= 1.0 &&
         shadowCoords.y >= 0.0 &&
@@ -187,11 +187,8 @@ void main()
         );
 
     // 10. Diffuse Texture
-    vec3 color =
-        texture(
-            u_DiffuseTexture,
-            TexCoords
-        ).rgb;
+    vec4 albedo = texture(u_DiffuseTexture, TexCoords);
+    vec3 color = albedo.rgb;
 
     
     // 11. Lighting
@@ -203,9 +200,10 @@ void main()
 
     // 12. Shadow
 
+    
     color *= (1.0 - shadow);
     
-    FragColor = vec4(color, 1.0);
+    FragColor = vec4(color, albedo.a);
     FragNormal = vec4(worldNormal, 1.0);
     
 }
