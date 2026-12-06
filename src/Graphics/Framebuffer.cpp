@@ -175,11 +175,6 @@ void Framebuffer::Resize(int width, int height)
 
     glBindTexture(GL_TEXTURE_2D, 0);
 
-    Bind();
-GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-if (status != GL_FRAMEBUFFER_COMPLETE)
-    std::cout << "Resize incomplete: " << std::hex << status << std::dec << "\n";
-std::cout << "Resize -> " << m_Width << "x" << m_Height << "\n";
 }
 
 int Framebuffer::GetWidth() const

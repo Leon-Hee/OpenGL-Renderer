@@ -108,7 +108,7 @@ void main()
     {
         // Directional Light
         lightDirection =
-            normalize(u_LightDirection);
+            normalize(-u_LightDirection);
     }
     else if (u_LightType == 1)
     {
@@ -204,6 +204,7 @@ void main()
     color *= (1.0 - shadow);
     
     FragColor = vec4(color, albedo.a);
+    // FragColor = vec4(normalize(-u_LightDirection) * 0.5 + 0.5, 1.0);
     FragNormal = vec4(worldNormal, 1.0);
     
 }

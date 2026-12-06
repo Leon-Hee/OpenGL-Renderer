@@ -328,8 +328,8 @@ void Application::Run()
     RenderQueue queue;
     
     Light light(
-        LightType::Spot, 
-        glm::vec3(1.5f, 1.5f, 1.5f),
+        LightType::Directional, 
+        glm::vec3(0.0f),
         glm::vec3(-1.0f, -1.0f, -1.0f), 
         glm::vec3(1.0f), 
         1.0f, 
@@ -340,16 +340,7 @@ void Application::Run()
         glm::cos(glm::radians(25.5f))
     );
 
-    Camera lightCamera(
-        2048.0f,
-        2048.0f,
-        33.0f,
-        1.0f,
-        100.0f,
-        light.GetPosition(),
-        light.GetDirection(),
-        glm::vec3(0.0f, 1.0f, 0.0f)
-    );
+    
 
     float lastFrame = 0.0f;
 
@@ -405,9 +396,44 @@ void Application::Run()
             deltaTime
         );
 
-        lightCamera.SetPosition(light.GetPosition());
-        lightCamera.SetFront(light.GetDirection());
-        glm::mat4 lightSpaceMatrix = lightCamera.GetProjectionMatrix() * lightCamera.GetViewMatrix();
+        glm::vec3 dir = glm::normalize(light.GetDirection());
+
+        // 如果dir接近Y轴就不能使用（0， 1， 0）作为up，否则会NAN
+        glm::vec3 up = (glm::abs(dir.y) > 0.99f) ? glm::vec3(0, 0, 1) : glm::vec3(0, 1, 0);
+
+        glm::mat4 lightView(1.0f), lightProj(1.0f);
+        if (light.GetType() == LightType::Directional)
+        {
+            glm::vec3 sceneCenter(0.0f);
+            float distance = 30.0f;
+
+            // 设置正交投影的半宽和半高
+            // 最终覆盖的区域为 [-8, 8] × [-8, 8]
+            float orthoSize = 8.0f;
+            glm::vec3 lightPos = sceneCenter - dir * distance;
+            lightView = glm::lookAt(lightPos, sceneCenter, up);
+
+            // 适用于 Directional Light，因为平行光不存在透视缩放
+            lightProj = glm::ortho(-orthoSize, orthoSize, -orthoSize, orthoSize, 1.0f, 60.0f);
+        }
+        else
+        {
+            // 获取聚光灯外锥角的余弦值，并通过 acos 还原半角
+            // GetOuterCutoff() 返回的是 cos(外锥半角)
+            float outerHalfAngle = glm::degrees(glm::acos(light.GetOuterCutoff()));
+
+            // 计算阴影相机的 FOV
+            // 外锥半角 × 2 得到光锥全角
+            // 额外增加 4°，避免光锥边缘超出阴影相机视锥
+            // 最大限制为 170°，避免透视投影接近 180° 时产生数值问题
+            float shadowFov = glm::min(outerHalfAngle * 2.0f + 4.0f, 170.0f);
+
+            Camera lightCamera(2048.0f, 2048.0f, shadowFov, 1.0f, 100.0f,
+                            light.GetPosition(), dir, up);
+            lightView = lightCamera.GetViewMatrix();
+            lightProj = lightCamera.GetProjectionMatrix();
+        }
+        glm::mat4 lightSpaceMatrix = lightProj * lightView;
         const glm::mat4 view = camera.GetViewMatrix();
         const glm::mat4 projection = camera.GetProjectionMatrix();
         

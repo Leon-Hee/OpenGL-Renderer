@@ -33,8 +33,10 @@ void RenderPipeline::Render(
     m_SSAOGpuTime = 0.0;
     m_PostProcessGpuTime = 0.0;
 
+    bool shadowActive = m_EnableShadow && context.light.GetType() != LightType::Point;
+
     DrawContext drawContext = context;
-    drawContext.shadowEnabled = m_EnableShadow;
+    drawContext.shadowEnabled = shadowActive;
 
    
 
@@ -44,7 +46,7 @@ void RenderPipeline::Render(
 
         if (batch.GetType() == RenderBatchType::Shadow)
         {
-            if (!m_EnableShadow) continue;
+            if (!shadowActive) continue;
 
             for (RenderPass* pass : batch.GetPasses())
             {

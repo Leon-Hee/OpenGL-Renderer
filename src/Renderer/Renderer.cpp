@@ -62,6 +62,7 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
             "u_LightDirection",
             context.light.GetDirection()
         );
+        
     }
 
     else if (context.light.GetType() == LightType::Point)
@@ -86,10 +87,7 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
             context.light.GetQuadratic()
         );
 
-        material.SetVec3(
-            "u_LightColor",
-            context.light.GetColor()
-        );
+        
     }
 
     else if (context.light.GetType() == LightType::Spot)
@@ -131,11 +129,9 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
             context.light.GetOuterCutoff()
         );
 
-        material.SetVec3(
-            "u_LightColor",
-            context.light.GetColor()
-        );
+        
     }
+    material.SetVec3("u_LightColor", context.light.GetColor());
     material.SetFloat("u_Intensity", context.light.GetIntensity());
     renderItem.m_Mesh->Draw();
 }
