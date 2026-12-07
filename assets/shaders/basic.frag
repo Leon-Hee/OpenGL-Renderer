@@ -28,42 +28,7 @@ uniform sampler2D u_ShadowMap;
 
 void main()
 {
-   float shadow = 0.0;
-
-
-    vec3 shadowCoords =
-        v_LightSpacePosition.xyz /
-        v_LightSpacePosition.w;
-
-    shadowCoords =
-        shadowCoords * 0.5 + 0.5;
-
-    if (u_ShadowEnabled && 
-        shadowCoords.x >= 0.0 &&
-        shadowCoords.x <= 1.0 &&
-        shadowCoords.y >= 0.0 &&
-        shadowCoords.y <= 1.0 &&
-        shadowCoords.z >= 0.0 &&
-        shadowCoords.z <= 1.0
-    )
-    {
-        float shadowDepth =
-            texture(
-                u_ShadowMap,
-                shadowCoords.xy
-            ).r;
-
-        float currentDepth =
-            shadowCoords.z;
-
-        float bias = 0.0001;
-
-        if (currentDepth > shadowDepth + bias)
-        {
-            shadow = 1.0;
-        }
-    }
-
+    
     // 1. 从 Normal Map 采样 Tangent-space Normal
     vec3 tangentNormal =
         texture(u_NormalTexture, TexCoords).rgb;
@@ -175,6 +140,44 @@ void main()
                 1.0
             );
     }
+
+    float shadow = 0.0;
+
+
+    vec3 shadowCoords =
+        v_LightSpacePosition.xyz /
+        v_LightSpacePosition.w;
+
+    shadowCoords =
+        shadowCoords * 0.5 + 0.5;
+
+    if (u_ShadowEnabled && 
+        shadowCoords.x >= 0.0 &&
+        shadowCoords.x <= 1.0 &&
+        shadowCoords.y >= 0.0 &&
+        shadowCoords.y <= 1.0 &&
+        shadowCoords.z >= 0.0 &&
+        shadowCoords.z <= 1.0
+    )
+    {
+        float shadowDepth =
+            texture(
+                u_ShadowMap,
+                shadowCoords.xy
+            ).r;
+
+        float currentDepth =
+            shadowCoords.z;
+
+        float NdotL = max(dot(N, lightDirection), 0.0);
+        float bias = max(0.0006 * (1.0 - NdotL), 0.0002);
+
+        if (currentDepth > shadowDepth + bias)
+        {
+            shadow = 1.0;
+        }
+    }
+
 
     // 9. Lambert Diffuse
     float diffuse =

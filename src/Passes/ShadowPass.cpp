@@ -1,6 +1,10 @@
 #include "ShadowPass.h"
 
-ShadowPass::ShadowPass(ShadowMap& shadowMap, Shader& shadowDepthShader, Renderer& renderer)
+ShadowPass::ShadowPass(
+    ShadowMap& shadowMap, 
+    Shader& shadowDepthShader, 
+    Renderer& renderer
+)
     :
     m_ShadowMap(shadowMap),
     m_ShadowDepthShader(shadowDepthShader),

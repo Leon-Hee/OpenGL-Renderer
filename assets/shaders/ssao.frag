@@ -27,6 +27,9 @@ out vec4 FragColor;
 
 void main()
 {
+    const float radius = 0.5;
+    const float bias = 0.025;
+
     // ==================================================
     // 1. Original Color
     // ==================================================
@@ -41,6 +44,11 @@ void main()
 
     float depth =
         texture(depthTexture, TexCoords).r;
+
+    if(depth >= 0.9999) {
+        FragColor = vec4(1.0);
+        return;
+    }
 
 
     // ==================================================
@@ -70,8 +78,10 @@ void main()
     vec3 normal =
         texture(normalTexture, TexCoords).rgb;
 
+    vec2 noiseScale = vec2(textureSize(depthTexture, 0)) / vec2(textureSize(noiseTexture, 0));
+
     vec3 noise =
-        texture(noiseTexture, TexCoords * 64.0).rgb;
+        texture(noiseTexture, TexCoords * noiseScale).rgb;
 
     noise = normalize(noise);
 
@@ -105,7 +115,7 @@ void main()
     for (int i = 0; i < 64; ++i)
     {
         vec3 samplePosition =
-            position + TBN * samples[i];
+            position + TBN * samples[i] * radius;
 
         vec4 sampleClipPosition =
             projection *
@@ -144,11 +154,11 @@ void main()
         float rangeCheck =
             smoothstep(
                 0.0,
-                0.5,
-                abs(position.z - sampleZ)
+                1.0,
+                radius / abs(position.z - sampleZ)
             );
 
-        if (sampleZ > samplePosition.z)
+        if (sampleZ > samplePosition.z + bias)
         {
             occlusion += rangeCheck;
         }
@@ -159,9 +169,9 @@ void main()
     float ao =
         1.0 - occlusion;
 
-    FragColor = vec4(color * ao, 1.0);
-    // FragColor = vec4(vec3(ao), 1.0);
-    // FragColor = vec4(normal * 0.5 + 0.5, 1.0);
+    
+     FragColor = vec4(vec3(ao), 1.0);
+    
 
 #endif
 }

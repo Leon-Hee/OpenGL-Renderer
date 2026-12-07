@@ -6,14 +6,17 @@ SSAOPass::SSAOPass(
     Shader& shader,
     Renderer& renderer,
     int width,
-    int height
+    int height,
+    Shader& blurShader
 )
     :
     m_ScreenQuad(screenquad),
     m_Shader(shader),
     m_Renderer(renderer),
     m_Framebuffer(width, height),
-    m_NoiseTexture(0)
+    m_NoiseTexture(0),
+    m_BlurShader(blurShader),
+    m_AOFramebuffer(width, height)
 {
     GenerateKernel();
     GenerateNoiseTexture();
@@ -33,7 +36,7 @@ void SSAOPass::Render(
     int height
 )
 {
-    glBindFramebuffer(GL_FRAMEBUFFER, m_Framebuffer.GetFramebuffer());
+    glBindFramebuffer(GL_FRAMEBUFFER, m_AOFramebuffer.GetFramebuffer());
 
     m_Renderer.SetViewPort(
         0,
@@ -86,6 +89,22 @@ void SSAOPass::Render(
     );
 
     m_ScreenQuad.Draw();
+
+    glBindFramebuffer(GL_FRAMEBUFFER, m_Framebuffer.GetFramebuffer());
+    m_Renderer.SetViewPort(0, 0, width, height);
+
+    m_BlurShader.Bind();
+    m_BlurShader.SetInt("colorTexture", 0);
+    m_BlurShader.SetInt("aoTexture", 1);
+
+    glActiveTexture(0);
+    glBindTexture(GL_TEXTURE_2D, colorTexture);
+    glActiveTexture(1);
+    glBindTexture(GL_TEXTURE_2D, m_AOFramebuffer.GetColorAttachment());
+
+    m_ScreenQuad.Draw();
+
+
     m_Framebuffer.Unbind();
 }
 
@@ -186,4 +205,5 @@ unsigned int SSAOPass::GetOutputFramebuffer() const
 void SSAOPass::Resize(int width, int height)
 {
     m_Framebuffer.Resize(width, height);
+    m_AOFramebuffer.Resize(width, height);
 }

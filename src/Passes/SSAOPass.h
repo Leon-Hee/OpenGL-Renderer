@@ -16,6 +16,8 @@ private:
     Shader& m_Shader;
     Renderer& m_Renderer;
     Framebuffer m_Framebuffer;
+    Shader& m_BlurShader;
+    Framebuffer m_AOFramebuffer;
     std::vector<glm::vec3> m_SampleKernel;
     void GenerateKernel();
 
@@ -27,7 +29,8 @@ public:
         Shader& shader,
         Renderer& renderer,
         int width,
-        int height
+        int height,
+        Shader& blurShader
     );
 
     ~SSAOPass();

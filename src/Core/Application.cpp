@@ -185,6 +185,11 @@ void Application::Run()
         "../assets/shaders/ssao.frag"
     );
 
+    Shader blurShader(
+        "../assets/shaders/ssao.vert",
+        "../assets/shaders/ssaoBlur.frag"
+    );
+
     Texture diffuseTexture_window(
         "../assets/textures/window.png"
     );
@@ -367,7 +372,7 @@ void Application::Run()
 
     Framebuffer framebuffer(framebufferWidth, framebufferHeight);
     PostProcessPass postProcessPass(screenQuad, screenShader, renderer);
-    SSAOPass ssaoPass(screenQuad, ssaoShader, renderer, framebufferWidth, framebufferHeight);
+    SSAOPass ssaoPass(screenQuad, ssaoShader, renderer, framebufferWidth, framebufferHeight, blurShader);
     TransparentPass transparentPass(renderer);
 
     auto& shadow = renderPipeline.AddBatch("Shadow", RenderBatchType::Shadow);
