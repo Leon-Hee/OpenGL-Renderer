@@ -395,11 +395,13 @@ void Application::Run()
         float deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        ProcessCameraInput(
-            window,
-            camera,
-            deltaTime
-        );
+        if(!s_UIMode){
+            ProcessCameraInput(
+                window,
+                camera,
+                deltaTime
+            );
+        }
 
         glm::vec3 dir = glm::normalize(light.GetDirection());
 

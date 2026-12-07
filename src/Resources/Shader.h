@@ -3,12 +3,14 @@
 #include <string>
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <unordered_map>
 
 class Shader
 {
 private:
     GLuint m_RendererID;
-
+    std::unordered_map<std::string, GLint> m_UniformLocationCache;
+    GLint GetUniformLocation(const std::string& name);
 public:
     Shader(const std::string& vertexPath, const std::string& fragmentPath);
     ~Shader();
