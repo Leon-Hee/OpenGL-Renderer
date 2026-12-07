@@ -144,3 +144,9 @@ void Shader::SetMat4(const std::string& name, glm::mat4 value)
     GLint Mat4Location = glGetUniformLocation(m_RendererID, _name);
     glUniformMatrix4fv(Mat4Location, 1, GL_FALSE, glm::value_ptr(value));
 }
+
+void Shader::SetVec3Array(const std::string& name, const glm::vec3* data, int count)
+{
+    GLint Vec3ArrayLocation = glGetUniformLocation(m_RendererID, name.c_str());
+    glUniform3fv(Vec3ArrayLocation, count, glm::value_ptr(*data));
+}

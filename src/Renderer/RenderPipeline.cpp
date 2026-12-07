@@ -7,8 +7,8 @@ RenderPipeline::RenderPipeline(
     :
     m_Renderer(renderer),
     m_Framebuffer(framebufferWidth, framebufferHeight),
-    m_PostProcessFramebufferA(framebufferWidth, framebufferHeight),
-    m_PostProcessFramebufferB(framebufferWidth, framebufferHeight)
+    m_PostProcessFramebufferA(framebufferWidth, framebufferHeight, false),
+    m_PostProcessFramebufferB(framebufferWidth, framebufferHeight, false)
 {
 
 }
@@ -38,7 +38,7 @@ void RenderPipeline::Render(
     DrawContext drawContext = context;
     drawContext.shadowEnabled = shadowActive;
 
-   
+   m_Renderer.BeginFrame();
 
     for (size_t i = 0; i < m_Batches.size(); ++i)
     {
@@ -53,6 +53,7 @@ void RenderPipeline::Render(
                 if (auto* shadowPass = dynamic_cast<ShadowPass*>(pass))
                 {
                     m_ShadowTimer.Begin();
+
                     shadowPass->Render(queue, lightSpaceMatrix);
 
                     m_ShadowTimer.End();
@@ -119,7 +120,7 @@ void RenderPipeline::Render(
 
             for (RenderPass* pass : passes)
             {
-                if (dynamic_cast<PostProcessPass*>(pass))
+                if (m_EnablePostProcess && dynamic_cast<PostProcessPass*>(pass))
                 {
                     ++postProcessCount;
                 }

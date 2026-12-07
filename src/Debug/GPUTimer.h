@@ -14,5 +14,8 @@ public:
     double GetElapsedMilliseconds() const;
 
 private:
-    GLuint m_Query = 0;
+    GLuint m_Query[2] = { 0, 0 };
+    bool m_Pending[2] = { false, false };
+    int m_Index = 0;
+    double m_LastMilliseconds = 0.0;
 };

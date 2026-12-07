@@ -452,8 +452,6 @@ void Application::Run()
 
         
         
-        renderer.BeginFrame();
-        
 
         queue.Clear();
 

@@ -24,7 +24,7 @@ public:
     void SetVec4(const std::string& name, glm::vec4 value);
     void SetMat3(const std::string& name, glm::mat3 value);
     void SetMat4(const std::string& name, glm::mat4 value);
-
+    void SetVec3Array(const std::string& name, const glm::vec3* data, int count);
 };
 
 

@@ -10,13 +10,14 @@ class Framebuffer
 private:
     unsigned int m_RendererID;
     unsigned int m_ColorAttachment;
-    unsigned int m_NormalAttachment;
-    unsigned int m_DepthAttachment;
+    unsigned int m_NormalAttachment = 0;
+    unsigned int m_DepthAttachment = 0;
 
     int m_Width;
     int m_Height;
+    bool m_HasNormalDepth = true;
 public:
-    Framebuffer(int width, int height);
+    Framebuffer(int width, int height, bool withNormalDepth = true);
     ~Framebuffer();
 
     void Bind();
