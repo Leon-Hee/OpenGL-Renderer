@@ -27,16 +27,12 @@ void RenderPipeline::Render(
 {
     Framebuffer& framebuffer = m_Framebuffer;
 
-    m_ShadowGpuTime = 0.0;
-    m_MainGpuTime = 0.0;
-    m_TransparentGpuTime = 0.0;
-    m_SSAOGpuTime = 0.0;
-    m_PostProcessGpuTime = 0.0;
+    
 
-    bool shadowActive = m_EnableShadow && context.light.GetType() != LightType::Point;
+    bool shadowSupport = context.light.GetType() != LightType::Point;
 
     DrawContext drawContext = context;
-    drawContext.shadowEnabled = shadowActive;
+    drawContext.shadowEnabled = shadowSupport && IsShadowEnabled();
 
     FrameContext frameContext;
     frameContext.drawContext = &drawContext;
@@ -53,17 +49,14 @@ void RenderPipeline::Render(
 
         if (batch.GetType() == RenderBatchType::Shadow)
         {
-            if (!shadowActive) continue;
 
             for (RenderPass* pass : batch.GetPasses())
             {
-                m_ShadowTimer.Begin();
-
-                pass->Execute(frameContext);
-
-                m_ShadowTimer.End();
-
-                m_ShadowGpuTime = m_ShadowTimer.GetElapsedMilliseconds();
+                if(shadowSupport) {
+                    pass->Run(frameContext);
+                }else {
+                    pass->ResetTime();
+                }
 
             }
         
@@ -83,29 +76,10 @@ void RenderPipeline::Render(
             m_Renderer.Clear();
             for (RenderPass* pass : batch.GetPasses())
             {
-                if (dynamic_cast<MainPass*>(pass))
-                {
-                    m_MainTimer.Begin();
-                    pass->Execute(frameContext);
-
-                    m_MainTimer.End();
-                    m_MainGpuTime = m_MainTimer.GetElapsedMilliseconds();
-
-                    
-                }
-                else if (dynamic_cast<TransparentPass*>(pass))
-                {
-                    if (!m_EnableTransparent) continue;
-
-                    m_TransparentTimer.Begin();
-                    pass->Execute(frameContext);
-
-                    m_TransparentTimer.End();
-                    m_TransparentGpuTime = m_TransparentTimer.GetElapsedMilliseconds();
-
-                    
-                }
-            }
+                
+                pass->Run(frameContext); 
+                
+            }  
             framebuffer.Unbind();
         }
         else if (batch.GetType() == RenderBatchType::PostProcess)
@@ -123,7 +97,7 @@ void RenderPipeline::Render(
 
             for (RenderPass* pass : passes)
             {
-                if (m_EnablePostProcess && dynamic_cast<PostProcessPass*>(pass))
+                if (pass->IsEnabled() && dynamic_cast<PostProcessPass*>(pass))
                 {
                     ++postProcessCount;
                 }
@@ -131,23 +105,10 @@ void RenderPipeline::Render(
 
             for (RenderPass* pass : passes)
             {
-                if (dynamic_cast<SSAOPass*>(pass))
+                m_Renderer.SetBlend(false);
+                if (dynamic_cast<PostProcessPass*>(pass) && pass->IsEnabled())
                 {
-
-                    if(!m_EnableSSAO) continue;
                     
-                    m_Renderer.SetBlend(false);
-                    m_SSAOTimer.Begin();
-
-                    pass->Execute(frameContext);
-
-                    m_SSAOTimer.End();
-
-                    m_SSAOGpuTime = m_SSAOTimer.GetElapsedMilliseconds();
-                }
-                else if (dynamic_cast<PostProcessPass*>(pass))
-                {
-                    if(!m_EnablePostProcess) continue;
                     unsigned int targetFramebuffer;
 
                     m_Renderer.SetBlend(false);
@@ -166,13 +127,8 @@ void RenderPipeline::Render(
                     }
 
                     frameContext.targetFramebuffer = targetFramebuffer;
-
-                    m_PostProcessTimer.Begin();
                     
-                    pass->Execute(frameContext);
-
-                    m_PostProcessTimer.End();
-                    m_PostProcessGpuTime = m_PostProcessTimer.GetElapsedMilliseconds();
+                    pass->Run(frameContext);
                     
                     if(targetFramebuffer == 0){
                         wroteToScreen = true;
@@ -191,6 +147,10 @@ void RenderPipeline::Render(
 
                     ++postProcessIndex;
                 }
+                else
+                {
+                    pass->Run(frameContext);
+                }
             }
             if (!wroteToScreen)
             {
@@ -206,7 +166,7 @@ void RenderPipeline::Render(
         }
     }
 
-    m_TotalGpuTime = m_ShadowGpuTime + m_MainGpuTime + m_TransparentGpuTime + m_SSAOGpuTime + m_PostProcessGpuTime;
+    m_TotalGpuTime = GetShadowGpuTime() + GetMainGpuTime() + GetTransparentGpuTime() + GetSSAOGpuTime() + GetPostProcessGpuTime();
     
     
 }
@@ -240,27 +200,32 @@ size_t RenderPipeline::GetBatchCount() const
 
 double RenderPipeline::GetShadowGpuTime() const
 {
-    return m_ShadowGpuTime;
+    auto* p = FindPass<ShadowPass>();
+    return p ? p->GetTime() : 0.0;
 }
 
 double RenderPipeline::GetMainGpuTime() const
 {
-    return m_MainGpuTime;
+    auto* p = FindPass<MainPass>();
+    return p ? p->GetTime() : 0.0;
 }
 
 double RenderPipeline::GetTransparentGpuTime() const
 {
-    return m_TransparentGpuTime;
+    auto* p = FindPass<TransparentPass>();
+    return p ? p->GetTime() : 0.0;
 }
 
 double RenderPipeline::GetSSAOGpuTime() const
 {
-    return m_SSAOGpuTime;
+    auto* p = FindPass<SSAOPass>();
+    return p ? p->GetTime() : 0.0;
 }
 
 double RenderPipeline::GetPostProcessGpuTime() const
 {
-    return m_PostProcessGpuTime;
+    auto* p = FindPass<PostProcessPass>();
+    return p ? p->GetTime() : 0.0;
 }
 
 double RenderPipeline::GetTotalGpuTime() const
@@ -270,40 +235,40 @@ double RenderPipeline::GetTotalGpuTime() const
 
 void RenderPipeline::SetShadowEnabled(bool enabled)
 {
-    m_EnableShadow = enabled;
+    SetPassEnabled<ShadowPass>(enabled);
 }
 
 void RenderPipeline::SetSSAOEnabled(bool enabled)
 {
-    m_EnableSSAO = enabled;
+    SetPassEnabled<SSAOPass>(enabled);
 }
 
 void RenderPipeline::SetTransparentEnabled(bool enabled)
 {
-    m_EnableTransparent = enabled;
+    SetPassEnabled<TransparentPass>(enabled);
 }
 
 void RenderPipeline::SetPostProcessEnabled(bool enabled)
 {
-    m_EnablePostProcess = enabled;
+    SetPassEnabled<PostProcessPass>(enabled);
 }
 
 bool RenderPipeline::IsShadowEnabled() const
 {
-    return m_EnableShadow;
+    return IsEnabled<ShadowPass>();
 }
 
 bool RenderPipeline::IsSSAOEnabled() const
 {
-    return m_EnableSSAO;
+    return IsEnabled<SSAOPass>();
 }
 
 bool RenderPipeline::IsTransparentEnabled() const
 {
-    return m_EnableTransparent;
+    return IsEnabled<TransparentPass>();
 }
 
 bool RenderPipeline::IsPostProcessEnabled() const
 {
-    return m_EnablePostProcess;
+    return IsEnabled<PostProcessPass>();
 }

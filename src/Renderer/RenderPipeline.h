@@ -29,21 +29,34 @@ private:
     Framebuffer m_Framebuffer;
     Framebuffer m_PostProcessFramebufferA;
     Framebuffer m_PostProcessFramebufferB;
-    GPUTimer m_SSAOTimer;
-    GPUTimer m_ShadowTimer;
-    GPUTimer m_MainTimer;
-    GPUTimer m_TransparentTimer;
-    GPUTimer m_PostProcessTimer;
-    double m_ShadowGpuTime = 0.0;
-    double m_MainGpuTime = 0.0;
-    double m_TransparentGpuTime = 0.0;
-    double m_SSAOGpuTime = 0.0;
-    double m_PostProcessGpuTime = 0.0;
     double m_TotalGpuTime = 0.0;
-    bool m_EnableShadow = true;
-    bool m_EnableSSAO = true;
-    bool m_EnableTransparent = true;
-    bool m_EnablePostProcess = true;
+    template<typename T>
+    T* FindPass() const {
+        for(const auto& batches : m_Batches) {
+            for(RenderPass* pass : batches->GetPasses()) {
+                if(T* p = dynamic_cast<T*>(pass)) {
+                    return p;
+                }
+            }
+        }
+        return nullptr;
+    }
+
+    template<typename T>
+    bool IsEnabled() const
+    {
+        T* p = FindPass<T>();
+        return p && p->IsEnabled();
+    }
+
+    template<typename T>
+    void SetPassEnabled(bool enabled) 
+    {
+        if(T* p = FindPass<T>()) {
+            p->SetPassEnabled(enabled);
+        }
+    }
+    
 public:
     RenderPipeline(
         Renderer& renderer,
