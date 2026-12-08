@@ -32,3 +32,8 @@ void TransparentPass::Render(
 
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);          // 恢复所有附件
 }
+
+void TransparentPass::Execute(FrameContext& frameContext)
+{
+    Render(*frameContext.queue, *frameContext.camera, *frameContext.drawContext);
+}

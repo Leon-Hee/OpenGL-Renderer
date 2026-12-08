@@ -38,3 +38,9 @@ void PostProcessPass::Render(
 
     glBindTexture(GL_TEXTURE_2D, 0);
 }
+
+void PostProcessPass::Execute(FrameContext& frameContext)
+{
+    Framebuffer& scene = *frameContext.SceneFramebuffer;
+    Render(frameContext.currentTexture, frameContext.targetFramebuffer, scene.GetWidth(), scene.GetHeight());
+}

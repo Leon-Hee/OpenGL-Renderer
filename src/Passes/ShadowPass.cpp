@@ -33,3 +33,8 @@ void ShadowPass::Render(const RenderQueue& queue, const glm::mat4& lightSpaceMat
     }
     m_ShadowMap.Unbind();
 }
+
+void ShadowPass::Execute(FrameContext& frameContext) 
+{
+    Render(*frameContext.queue, *frameContext.lightSpaceMatrix);
+}

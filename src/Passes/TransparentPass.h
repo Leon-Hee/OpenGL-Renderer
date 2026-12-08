@@ -20,4 +20,6 @@ public:
         Camera& camera,
         const DrawContext& context
     );
+
+    void Execute(FrameContext& frameContext) override;
 };

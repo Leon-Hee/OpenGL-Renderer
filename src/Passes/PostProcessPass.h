@@ -5,6 +5,7 @@
 #include "RenderPass.h"
 #include "../Renderer/Renderer.h"
 
+
 class PostProcessPass : public RenderPass
 {
 private:
@@ -19,7 +20,11 @@ public:
         unsigned int inputTexture,
         unsigned int targetFramebuffer, 
         int width, 
-        int height);
+        int height
+    );
+
+    void Execute(FrameContext& frameContext) override;
+
 };
 
 

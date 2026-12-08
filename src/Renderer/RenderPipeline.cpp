@@ -38,7 +38,14 @@ void RenderPipeline::Render(
     DrawContext drawContext = context;
     drawContext.shadowEnabled = shadowActive;
 
-   m_Renderer.BeginFrame();
+    FrameContext frameContext;
+    frameContext.drawContext = &drawContext;
+    frameContext.camera = &camera;
+    frameContext.queue = &queue;
+    frameContext.lightSpaceMatrix = &lightSpaceMatrix;
+    frameContext.SceneFramebuffer = &framebuffer;
+
+    m_Renderer.BeginFrame();
 
     for (size_t i = 0; i < m_Batches.size(); ++i)
     {
@@ -50,18 +57,14 @@ void RenderPipeline::Render(
 
             for (RenderPass* pass : batch.GetPasses())
             {
-                if (auto* shadowPass = dynamic_cast<ShadowPass*>(pass))
-                {
-                    m_ShadowTimer.Begin();
+                m_ShadowTimer.Begin();
 
-                    shadowPass->Render(queue, lightSpaceMatrix);
+                pass->Execute(frameContext);
 
-                    m_ShadowTimer.End();
+                m_ShadowTimer.End();
 
-                    m_ShadowGpuTime = m_ShadowTimer.GetElapsedMilliseconds();
+                m_ShadowGpuTime = m_ShadowTimer.GetElapsedMilliseconds();
 
-
-                }
             }
         
         }
@@ -80,22 +83,22 @@ void RenderPipeline::Render(
             m_Renderer.Clear();
             for (RenderPass* pass : batch.GetPasses())
             {
-                if (auto* mainPass = dynamic_cast<MainPass*>(pass))
+                if (dynamic_cast<MainPass*>(pass))
                 {
                     m_MainTimer.Begin();
-                    mainPass->Render(queue, camera, drawContext);
+                    pass->Execute(frameContext);
 
                     m_MainTimer.End();
                     m_MainGpuTime = m_MainTimer.GetElapsedMilliseconds();
 
                     
                 }
-                else if (auto* transparentPass = dynamic_cast<TransparentPass*>(pass))
+                else if (dynamic_cast<TransparentPass*>(pass))
                 {
                     if (!m_EnableTransparent) continue;
 
                     m_TransparentTimer.Begin();
-                    transparentPass->Render(queue, camera, drawContext);
+                    pass->Execute(frameContext);
 
                     m_TransparentTimer.End();
                     m_TransparentGpuTime = m_TransparentTimer.GetElapsedMilliseconds();
@@ -110,8 +113,8 @@ void RenderPipeline::Render(
             
             const auto& passes = batch.GetPasses();
 
-            unsigned int inputTexture = framebuffer.GetColorAttachment();
-            unsigned int inputFramebuffer = framebuffer.GetFramebuffer();
+            frameContext.currentTexture = framebuffer.GetColorAttachment();
+            frameContext.currentFramebuffer = framebuffer.GetFramebuffer();
             bool wroteToScreen = false;
 
 
@@ -128,7 +131,7 @@ void RenderPipeline::Render(
 
             for (RenderPass* pass : passes)
             {
-                if (auto* ssaoPass = dynamic_cast<SSAOPass*>(pass))
+                if (dynamic_cast<SSAOPass*>(pass))
                 {
 
                     if(!m_EnableSSAO) continue;
@@ -136,25 +139,13 @@ void RenderPipeline::Render(
                     m_Renderer.SetBlend(false);
                     m_SSAOTimer.Begin();
 
-                    ssaoPass->Render(
-                        framebuffer.GetColorAttachment(),
-                        framebuffer.GetDepthAttachment(),
-                        framebuffer.GetNormalAttachment(),
-                        camera.GetProjectionMatrix(),
-                        framebuffer.GetWidth(),
-                        framebuffer.GetHeight()
-                    );
+                    pass->Execute(frameContext);
 
                     m_SSAOTimer.End();
 
                     m_SSAOGpuTime = m_SSAOTimer.GetElapsedMilliseconds();
-
-                    
-
-                    inputTexture = ssaoPass->GetOutputTexture();
-                    inputFramebuffer = ssaoPass->GetOutputFramebuffer();
                 }
-                else if (auto* postPass = dynamic_cast<PostProcessPass*>(pass))
+                else if (dynamic_cast<PostProcessPass*>(pass))
                 {
                     if(!m_EnablePostProcess) continue;
                     unsigned int targetFramebuffer;
@@ -173,13 +164,13 @@ void RenderPipeline::Render(
                     {
                         targetFramebuffer = m_PostProcessFramebufferB.GetFramebuffer();
                     }
+
+                    frameContext.targetFramebuffer = targetFramebuffer;
+
                     m_PostProcessTimer.Begin();
-                    postPass->Render(
-                        inputTexture,
-                        targetFramebuffer,
-                        framebuffer.GetWidth(),
-                        framebuffer.GetHeight()
-                    );
+                    
+                    pass->Execute(frameContext);
+
                     m_PostProcessTimer.End();
                     m_PostProcessGpuTime = m_PostProcessTimer.GetElapsedMilliseconds();
                     
@@ -189,13 +180,13 @@ void RenderPipeline::Render(
 
                     if (targetFramebuffer == m_PostProcessFramebufferA.GetFramebuffer())
                     {
-                        inputTexture = m_PostProcessFramebufferA.GetColorAttachment();
-                        inputFramebuffer = m_PostProcessFramebufferA.GetFramebuffer();
+                        frameContext.currentTexture = m_PostProcessFramebufferA.GetColorAttachment();
+                        frameContext.currentFramebuffer = m_PostProcessFramebufferA.GetFramebuffer();
                     }
                     else if (targetFramebuffer == m_PostProcessFramebufferB.GetFramebuffer())
                     {
-                        inputTexture = m_PostProcessFramebufferB.GetColorAttachment();
-                        inputFramebuffer = m_PostProcessFramebufferB.GetFramebuffer();
+                        frameContext.currentTexture = m_PostProcessFramebufferB.GetColorAttachment();
+                        frameContext.currentFramebuffer = m_PostProcessFramebufferB.GetFramebuffer();
                     }
 
                     ++postProcessIndex;
@@ -203,7 +194,7 @@ void RenderPipeline::Render(
             }
             if (!wroteToScreen)
             {
-                glBindFramebuffer(GL_READ_FRAMEBUFFER, inputFramebuffer);
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, frameContext.currentFramebuffer);
                 glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
                 glBlitFramebuffer(
                     0, 0, framebuffer.GetWidth(), framebuffer.GetHeight(),

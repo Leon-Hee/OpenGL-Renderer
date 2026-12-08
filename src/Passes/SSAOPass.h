@@ -5,6 +5,7 @@
 #include "../Resources/Shader.h"
 #include "RenderPass.h"
 #include "../Renderer/Renderer.h"
+#include "FrameContext.h"
 #include "../Passes/SSAOPass.h"
 #include "glm/glm.hpp"
 #include <vector>
@@ -47,5 +48,5 @@ public:
     unsigned int GetOutputTexture();
     unsigned int GetOutputFramebuffer() const;
     void Resize(int width, int height);
-
+    void Execute(FrameContext& frameContext) override;
 };

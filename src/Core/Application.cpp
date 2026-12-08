@@ -403,6 +403,7 @@ void Application::Run()
             );
         }
 
+
         glm::vec3 dir = glm::normalize(light.GetDirection());
 
         // 如果dir接近Y轴就不能使用（0， 1， 0）作为up，否则会NAN

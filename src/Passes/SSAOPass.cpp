@@ -216,3 +216,20 @@ void SSAOPass::Resize(int width, int height)
     m_Framebuffer.Resize(width, height);
     m_AOFramebuffer.Resize(width, height);
 }
+
+void SSAOPass::Execute(FrameContext& frameContext)
+{
+    Framebuffer& scene = *frameContext.SceneFramebuffer;
+
+    Render(
+        scene.GetColorAttachment(), 
+        scene.GetDepthAttachment(), 
+        scene.GetNormalAttachment(), 
+        frameContext.camera->GetProjectionMatrix(), 
+        scene.GetWidth(), 
+        scene.GetHeight()
+    );
+
+    frameContext.currentTexture = GetOutputTexture();
+    frameContext.currentFramebuffer = GetOutputFramebuffer();
+}

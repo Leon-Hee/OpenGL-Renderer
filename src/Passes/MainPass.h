@@ -15,5 +15,6 @@ public:
     MainPass(Renderer& renderer);
     ~MainPass();
     void Render(RenderQueue& queue, Camera& camera, const DrawContext& context);
+    void Execute(FrameContext& frameContext) override;
 };
 

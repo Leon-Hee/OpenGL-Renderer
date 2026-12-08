@@ -20,7 +20,7 @@ public:
     ~ShadowPass();
 
     void Render(const RenderQueue& queue, const glm::mat4& lightSpaceMatrix);
-
+    void Execute(FrameContext& frameContext) override;
 };
 
 

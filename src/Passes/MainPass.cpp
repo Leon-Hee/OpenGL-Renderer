@@ -21,3 +21,8 @@ void MainPass::Render(RenderQueue& queue, Camera& camera, const DrawContext& con
     }
     
 }
+
+void MainPass::Execute(FrameContext& frameContext) 
+{
+    Render(*frameContext.queue, *frameContext.camera, *frameContext.drawContext);
+}

@@ -54,6 +54,7 @@ add_executable(
     src/Passes/PostProcessPass.cpp
     src/Passes/TransparentPass.cpp
     src/Passes/SSAOPass.cpp
+    src/Passes/FrameContext.h
 
     # Scene
     src/Scene/Scene.cpp
@@ -66,6 +67,7 @@ add_executable(
 
     # Editor
     src/Editor/Editor.cpp
+    
 )
 
 target_include_directories(LeonsRenderer PRIVATE
