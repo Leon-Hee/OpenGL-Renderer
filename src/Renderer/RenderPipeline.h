@@ -1,11 +1,12 @@
 #pragma once
 #include "../Core/GLInclude.h"
+#include "../Core/GLInclude.h"
 #include "../Passes/ShadowPass.h"
 #include "../Passes/MainPass.h"
 #include "../Passes/PostProcessPass.h"
 #include "RenderQueue.h"
 #include "../Core/Camera.h"
-#include <glm/glm.hpp>
+
 #include "DrawContext.h"
 #include "../Graphics/Framebuffer.h"
 #include "Renderer.h"

@@ -1,5 +1,5 @@
 #pragma once
-#include <glm/glm.hpp>
+#include "../Core/GLInclude.h"
 
 enum class LightType
 {

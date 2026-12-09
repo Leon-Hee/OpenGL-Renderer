@@ -1,8 +1,5 @@
-
 #include <iostream>
 #include "GLInclude.h"
-#define GLM_ENABLE_EXPERIMENTAL
-#include <glm/gtx/string_cast.hpp>
 
 #include "Window.h"
 #include "../Renderer/Renderer.h"

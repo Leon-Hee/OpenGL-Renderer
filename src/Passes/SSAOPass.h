@@ -7,7 +7,6 @@
 #include "../Renderer/Renderer.h"
 #include "FrameContext.h"
 #include "../Passes/SSAOPass.h"
-#include "glm/glm.hpp"
 #include <vector>
 
 class SSAOPass : public RenderPass

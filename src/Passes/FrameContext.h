@@ -1,6 +1,5 @@
 #pragma once
-
-#include <glm/glm.hpp>
+#include "../Core/GLInclude.h"
 #include "../Renderer/RenderQueue.h"
 #include "../Core/Camera.h"
 #include "../Renderer/DrawContext.h"
