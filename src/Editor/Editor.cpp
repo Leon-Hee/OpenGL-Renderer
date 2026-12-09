@@ -17,7 +17,7 @@ void Editor::Init(GLFWwindow *window)
     ImGuiIO& io = ImGui::GetIO();
 
     io.Fonts->AddFontFromFileTTF(
-        "/Library/Fonts/Arial Unicode.ttf",
+        "../assets/fonts/NotoSansCJKsc-Regular.ttf",
         18.0f,
         nullptr,
         io.Fonts->GetGlyphRangesChineseFull()
