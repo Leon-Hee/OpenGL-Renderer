@@ -1,16 +1,18 @@
 #include "Framebuffer.h"
 #include <iostream>
 
-Framebuffer::Framebuffer(int width, int height, bool withNormalDepth)
+Framebuffer::Framebuffer(int width, int height, bool withNormalDepth, bool hdrColor)
     : m_Width(width),
       m_Height(height),
-      m_HasNormalDepth(withNormalDepth)
+      m_HasNormalDepth(withNormalDepth),
+      m_ColorInternalFormat(hdrColor ? GL_RGBA16F : GL_RGB8),
+      m_ColorType(hdrColor ? GL_FLOAT : GL_UNSIGNED_BYTE)
 {
     glGenFramebuffers(1, &m_RendererID);
     Bind();
     glGenTextures(1, &m_ColorAttachment);
     glBindTexture(GL_TEXTURE_2D, m_ColorAttachment);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_Width, m_Height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTexImage2D(GL_TEXTURE_2D, 0, m_ColorInternalFormat, m_Width, m_Height, 0, GL_RGBA, m_ColorType, nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);

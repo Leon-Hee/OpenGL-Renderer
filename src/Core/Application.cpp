@@ -191,21 +191,21 @@ void Application::Run()
     );
 
     Texture diffuseTexture_window(
-        "../assets/textures/window.png"
+        "../assets/textures/window.png", true
     );
     Texture normalTexture_window(
         "../assets/textures/window_normal.jpg"
     );
 
     Texture diffuseTexture(
-        "../assets/textures/WallDiffuse.png"
+        "../assets/textures/WallDiffuse.png", true
     );
     Texture normalTexture(
         "../assets/textures/WallNormal.png"
     );
 
     Texture woodTexture(
-        "../assets/textures/Wood.png"
+        "../assets/textures/Wood.png", true
     );
 
     Material material(
@@ -370,7 +370,6 @@ void Application::Run()
     RenderPipeline renderPipeline(renderer, framebufferWidth, framebufferHeight);
     SetRenderPipeline(&renderPipeline);
 
-    Framebuffer framebuffer(framebufferWidth, framebufferHeight);
     PostProcessPass postProcessPass(screenQuad, screenShader, renderer);
     SSAOPass ssaoPass(screenQuad, ssaoShader, renderer, framebufferWidth, framebufferHeight, blurShader);
     TransparentPass transparentPass(renderer);

@@ -13,10 +13,10 @@ SSAOPass::SSAOPass(
     m_ScreenQuad(screenquad),
     m_Shader(shader),
     m_Renderer(renderer),
-    m_Framebuffer(width, height, false),
+    m_Framebuffer(width, height, false, true),
     m_NoiseTexture(0),
     m_BlurShader(blurShader),
-    m_AOFramebuffer(width, height, false)
+    m_AOFramebuffer(width, height, false, false)
 {
     GenerateKernel();
     GenerateNoiseTexture();

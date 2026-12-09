@@ -6,9 +6,9 @@ RenderPipeline::RenderPipeline(
 )
     :
     m_Renderer(renderer),
-    m_Framebuffer(framebufferWidth, framebufferHeight),
-    m_PostProcessFramebufferA(framebufferWidth, framebufferHeight, false),
-    m_PostProcessFramebufferB(framebufferWidth, framebufferHeight, false)
+    m_Framebuffer(framebufferWidth, framebufferHeight, true, true),
+    m_PostProcessFramebufferA(framebufferWidth, framebufferHeight, false, true),
+    m_PostProcessFramebufferB(framebufferWidth, framebufferHeight, false, true)
 {
 
 }
