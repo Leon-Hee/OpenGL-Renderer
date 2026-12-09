@@ -190,6 +190,11 @@ void Application::Run()
         "../assets/shaders/ssaoBlur.frag"
     );
 
+    Shader postEffectShader(
+        "../assets/shaders/ScreenQuad.vert",
+        "../assets/shaders/PostEffect.frag"
+    );
+
     Texture diffuseTexture_window(
         "../assets/textures/window.png", true
     );
@@ -370,7 +375,8 @@ void Application::Run()
     RenderPipeline renderPipeline(renderer, framebufferWidth, framebufferHeight);
     SetRenderPipeline(&renderPipeline);
 
-    PostProcessPass postProcessPass(screenQuad, screenShader, renderer);
+    PostProcessPass postProcessPass(screenQuad, postEffectShader, renderer);
+    TonemapPass tonemapPass(screenQuad, screenShader, renderer);
     SSAOPass ssaoPass(screenQuad, ssaoShader, renderer, framebufferWidth, framebufferHeight, blurShader);
     TransparentPass transparentPass(renderer);
 
@@ -383,6 +389,7 @@ void Application::Run()
     scene.AddPass(transparentPass);
     post.AddPass(ssaoPass);
     post.AddPass(postProcessPass);
+    post.AddPass(tonemapPass);
     
  
     while(!window.ShouldClose()) 

@@ -27,6 +27,7 @@
 #include "../Renderer/RenderBatchType.h"
 #include "../Renderer/RenderBatch.h"
 #include "../Passes/SSAOPass.h"
+#include "../Passes/TonemapPass.h"
 
 
 

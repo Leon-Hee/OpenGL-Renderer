@@ -67,6 +67,7 @@ add_executable(
 
     # Editor
     src/Editor/Editor.cpp
+    src/Passes/TonemapPass.cpp
     
 )
 
