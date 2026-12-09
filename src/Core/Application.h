@@ -1,6 +1,6 @@
 
 #include <iostream>
-#include <GLFW/glfw3.h>
+#include "GLInclude.h"
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/string_cast.hpp>
 

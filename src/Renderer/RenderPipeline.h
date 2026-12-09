@@ -1,5 +1,5 @@
 #pragma once
-#include <OpenGL/gl3.h>
+#include "../Core/GLInclude.h"
 #include "../Passes/ShadowPass.h"
 #include "../Passes/MainPass.h"
 #include "../Passes/PostProcessPass.h"

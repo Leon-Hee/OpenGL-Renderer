@@ -1,5 +1,5 @@
 #include <iostream>
-#include <GLFW/glfw3.h>
+#include "Core/GLInclude.h"
 #include "Core/Application.h"
 
 

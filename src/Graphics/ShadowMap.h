@@ -1,7 +1,5 @@
 #pragma once
-
-#include <GLFW/glfw3.h>
-#include <OpenGL/gl3.h>
+#include "../Core/GLInclude.h"
 class ShadowMap
 {
 private:
