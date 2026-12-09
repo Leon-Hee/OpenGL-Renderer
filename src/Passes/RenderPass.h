@@ -15,7 +15,9 @@ private:
     double m_GPUTime = 0.0;
 public:
     virtual ~RenderPass() = default;
-    virtual void Execute(FrameContext& frameContext){};
+    virtual void Execute(FrameContext& frameContext) = 0;
+    virtual void OnResize(int width, int height) {};
+    virtual bool IsPostEffect() const {return false;}
 
     void Run(FrameContext& frameContext) {
         if(!m_Enabled) {

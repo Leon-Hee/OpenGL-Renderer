@@ -211,7 +211,7 @@ unsigned int SSAOPass::GetOutputFramebuffer() const
     return m_Framebuffer.GetFramebuffer();
 }
 
-void SSAOPass::Resize(int width, int height)
+void SSAOPass::OnResize(int width, int height)
 {
     m_Framebuffer.Resize(width, height);
     m_AOFramebuffer.Resize(width, height);

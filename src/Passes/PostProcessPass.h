@@ -24,7 +24,7 @@ public:
     );
 
     void Execute(FrameContext& frameContext) override;
-
+    bool IsPostEffect() const override {return true;}
 };
 
 
