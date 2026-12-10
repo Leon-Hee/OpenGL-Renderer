@@ -22,6 +22,7 @@ uniform vec3 u_LightColor;
 uniform vec3 u_CameraPosition;
 uniform float u_Roughness = 0.4;
 uniform float u_Metallic = 0.0; // 金属度，描述有多像金属。0.0非金属，0.5混合，1.0金属。主要选择材质反射行为。
+uniform float u_AmbientStrength;
 
 uniform bool u_ShadowEnabled;
 
@@ -239,7 +240,6 @@ void main()
     
     color *= (1.0 - shadow);
     
-    FragColor = vec4(color, albedo.a);
 
     // 渲染方程在直接光照下简化为：
     // Lo = (kD * albedo / PI + f_spec) * radiance * NdotL
@@ -301,17 +301,24 @@ void main()
 
     // Lo：最终直接光照结果。
     // kD * Albedo / PI：Lambert 漫反射 BRDF。
+    // 原理：对于(fdiff * cosTheta * dw)求积分对应整个半球的漫反射，应该与kD * albedo一致，但假设完成积分，那么(cosTheta * dw)积分结果是PI，故fdiff应该是 kD * albedo.rgb / PI 。
     // f_spec：Cook-Torrance 镜面 BRDF。
     // radiance：光源辐射亮度。
     // NdotL：入射角余弦。
     // 1.0 - shadow：阴影遮挡系数，阴影区域不接收该光源的直接光照。
     vec3 Lo = (kD * albedo.rgb / PI + f_spec) * radiance * NdotL * (1.0 - shadow);
 
+    // 环境光
+    vec3 Fa = FresnelSchlick(max(dot(N, V), 0.0), F0);
+    vec3 kDa = (vec3(1.0) - Fa) * (1.0 - u_Metallic);
+    float ao = 1.0;
+    vec3 ambient = kDa * albedo.rgb * u_AmbientStrength * ao;
+
+    vec3 OutColor = ambient + Lo;
+
     // 输出最终颜色。
-    FragColor = vec4(Lo, 1.0);
-
-
-    FragColor = vec4(Lo, 1.0);
+    FragColor = vec4(OutColor, 1.0);
+    
 
     FragNormal = vec4(worldNormal, 1.0);
     

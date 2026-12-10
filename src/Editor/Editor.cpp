@@ -33,7 +33,7 @@ void Editor::BeginFrame()
     ImGui::NewFrame();
 }
 
-void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime)
+void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& renderer)
 {
     // =========================
     // Main Menu Bar
@@ -153,6 +153,8 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime)
     {
         renderPipeline.SetPostProcessEnabled(postProcess);
     }
+
+    ImGui::SliderFloat("Ambient", &renderer.m_AmbientStrength, 0.03f, 0.2f, "%.3f");
 
     ImGui::End();
 }

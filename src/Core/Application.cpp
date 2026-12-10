@@ -483,7 +483,7 @@ void Application::Run()
 
         
 
-        editor.Draw(renderPipeline, deltaTime);
+        editor.Draw(renderPipeline, deltaTime, renderer);
 
         editor.EndFrame();
 

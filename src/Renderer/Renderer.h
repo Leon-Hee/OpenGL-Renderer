@@ -12,7 +12,9 @@ class Renderer
 {
 private:
     void SetRenderType(RenderType type);
+    
 public:
+    float m_AmbientStrength = 0.03f;
     void Init(); // 初始化Renderer的属性，如深度检测
     void BeginFrame(); // 帧开始
     void Clear(); // 清空缓冲区

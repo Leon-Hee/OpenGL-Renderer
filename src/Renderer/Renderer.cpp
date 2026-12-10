@@ -43,6 +43,7 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
     material.SetMat4("u_Projection", context.projection);
     material.SetMat4("u_LightSpaceMatrix", context.lightSpaceMatrix);
     material.SetVec3("u_CameraPosition", glm::vec3(glm::inverse(context.view)[3]));
+    material.SetFloat("u_AmbientStrength", m_AmbientStrength);
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(
         GL_TEXTURE_2D,
