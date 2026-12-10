@@ -16,7 +16,7 @@ Window::Window()
     #ifdef PLATFORM_WINDOWS
         if (!gladLoadGL(glfwGetProcAddress)) {
             std::cout << "Failed to initialize GLAD" << std::endl;
-            return -1;
+            return;
         }
     #endif
 

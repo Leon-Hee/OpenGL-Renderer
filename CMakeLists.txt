@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.20)
 
 project(LeonsRenderer)
@@ -6,15 +5,30 @@ project(LeonsRenderer)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_compile_definitions(GL_SILENCE_DEPRECATION)
+# ==================================================
+# Build Type
+# ==================================================
+# 没指定时默认 RelWithDebInfo：带优化，同时保留调试符号（lldb 能看到行号）
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type" FORCE)
+endif()
+
+# ==================================================
+# Global Definitions
+# ==================================================
+add_compile_definitions(
+    GL_SILENCE_DEPRECATION      # macOS: 屏蔽 OpenGL 弃用警告
+    GLFW_INCLUDE_NONE           # GLFW 不再自己包含 GL 头文件，统一由 GLInclude.h 负责
+    GLM_ENABLE_EXPERIMENTAL     # 启用 glm/gtx 扩展
+)
 
 # ==================================================
 # Platform Configuration
 # ==================================================
-
 if(APPLE)
 
     message(STATUS "Platform: macOS")
+    add_compile_definitions(PLATFORM_MACOS)
 
     find_library(OPENGL_FRAMEWORK OpenGL REQUIRED)
 
@@ -29,6 +43,7 @@ if(APPLE)
 elseif(WIN32)
 
     message(STATUS "Platform: Windows")
+    add_compile_definitions(PLATFORM_WINDOWS)
 
     set(GLFW_INCLUDE_DIR
         ${CMAKE_SOURCE_DIR}/library/glfw-3.5.1.bin.WIN64/include
@@ -38,29 +53,23 @@ elseif(WIN32)
         ${CMAKE_SOURCE_DIR}/library/glfw-3.5.1.bin.WIN64/lib-vc2022/glfw3.lib
     )
 
+    set(GLAD_INCLUDE_DIR
+        ${CMAKE_SOURCE_DIR}/library/glad/include
+    )
 
+else()
+    message(FATAL_ERROR "Unsupported platform")
 endif()
 
 # ==================================================
 # Third Party
 # ==================================================
-
-set(GLM_INCLUDE_DIR
-    ${CMAKE_SOURCE_DIR}/library/glm
-)
-
-set(GLAD_INCLUDE_DIR
-    ${CMAKE_SOURCE_DIR}/library/glad/include
-)
-
-set(IMGUI_DIR
-    ${CMAKE_SOURCE_DIR}/third_party/imgui
-)
+set(GLM_INCLUDE_DIR ${CMAKE_SOURCE_DIR}/library/glm)
+set(IMGUI_DIR       ${CMAKE_SOURCE_DIR}/third_party/imgui)
 
 # ==================================================
 # Executable
 # ==================================================
-
 add_executable(
     LeonsRenderer
 
@@ -105,7 +114,6 @@ add_executable(
     src/Passes/PostProcessPass.cpp
     src/Passes/TransparentPass.cpp
     src/Passes/SSAOPass.cpp
-    src/Passes/FrameContext.h
     src/Passes/TonemapPass.cpp
 
     # Scene
@@ -119,29 +127,30 @@ add_executable(
 
     # Editor
     src/Editor/Editor.cpp
-
-    # Windows GLAD
-    $<$<PLATFORM_ID:Windows>:library/glad/src/gl.c>
 )
+
+# Windows 才需要编译 glad 的源文件
+if(WIN32)
+    target_sources(LeonsRenderer PRIVATE library/glad/src/gl.c)
+endif()
 
 # ==================================================
 # Include Directories
 # ==================================================
-
 target_include_directories(LeonsRenderer PRIVATE
-
     ${GLFW_INCLUDE_DIR}
     ${GLM_INCLUDE_DIR}
-    ${GLAD_INCLUDE_DIR}
-
     ${IMGUI_DIR}
     ${IMGUI_DIR}/backends
 )
 
+if(WIN32)
+    target_include_directories(LeonsRenderer PRIVATE ${GLAD_INCLUDE_DIR})
+endif()
+
 # ==================================================
 # Link Libraries
 # ==================================================
-
 if(APPLE)
 
     target_link_libraries(LeonsRenderer PRIVATE
@@ -156,12 +165,10 @@ elseif(WIN32)
         opengl32
     )
 
-endif()
-
-if(WIN32)
     add_custom_command(TARGET LeonsRenderer POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_SOURCE_DIR}/library/glfw-3.5.1.bin.WIN64/lib-vc2022/glfw3.dll"
-        "$<TARGET_FILE_DIR:LeonsRenderer>"
+            "${CMAKE_SOURCE_DIR}/library/glfw-3.5.1.bin.WIN64/lib-vc2022/glfw3.dll"
+            "$<TARGET_FILE_DIR:LeonsRenderer>"
     )
+
 endif()

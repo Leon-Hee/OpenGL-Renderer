@@ -1,5 +1,5 @@
 #pragma once
-
+#include "../Core/GLInclude.h"
 
 class IndexBuffer
 {

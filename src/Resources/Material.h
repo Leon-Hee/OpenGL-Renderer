@@ -3,6 +3,7 @@
 #include "Texture.h"
 #include "../Renderer/RenderType.h"
 #include <string>
+#include "../Core/GLInclude.h"
 
 
 class Material // 物体该用什么shader和纹理
