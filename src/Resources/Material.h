@@ -13,11 +13,12 @@ private:
     Texture* m_DiffuseTexture;
     Texture* m_NormalTexture;
     RenderType m_RenderType;
+    Texture* m_ORMTexture = nullptr;
 public:
     float m_Metallic = 0.0;
     float m_Roughness = 0.5f;
 
-    Material(Shader& shader, Texture& diffuseTexture, Texture& normalTexture);
+    Material(Shader& shader, Texture& diffuseTexture, Texture& normalTexture, Texture* ormTexture = nullptr);
     void Bind() const;
     void SetFloat(const std::string& name, float value);
     void SetInt(const std::string& name, int value);
@@ -32,6 +33,9 @@ public:
     RenderType GetRenderType() const;
     void SetDiffuseTexture(Texture& diffuseTexture);
     void SetNormalTexture(Texture& normalTexture);
+    void SetORMTexture(Texture& ormTexture);
+    bool HasORMTexture() const;
+    Texture* GetORMTexture() const;
 
 };
 

@@ -23,12 +23,15 @@ uniform vec3 u_CameraPosition;
 uniform float u_Roughness = 0.4;
 uniform float u_Metallic = 0.0; // 金属度，描述有多像金属。0.0非金属，0.5混合，1.0金属。主要选择材质反射行为。
 uniform float u_AmbientStrength;
+uniform int u_HasORMMap;
 
 uniform bool u_ShadowEnabled;
 
 uniform sampler2D u_DiffuseTexture;
 uniform sampler2D u_NormalTexture;
 uniform sampler2D u_ShadowMap;
+uniform sampler2D u_ORMMap;
+
 
 
 const float PI = 3.14159265359;
@@ -239,6 +242,17 @@ void main()
 
     
     color *= (1.0 - shadow);
+
+
+    float metallic = u_Metallic;
+    float roughness = u_Roughness;
+    if(u_HasORMMap == 1) {
+        vec3 orm = texture(u_ORMMap, TexCoords).rgb;
+        roughness *= orm.g;
+        metallic *= orm.b;
+    }
+
+    metallic = clamp(metallic, 0.0, 1.0);
     
 
     // 渲染方程在直接光照下简化为：
@@ -247,11 +261,11 @@ void main()
 
     // F0：垂直入射时的基础反射率。
     // 非金属使用约 0.04 的基础反射率，金属使用自身的 Albedo 作为反射颜色。
-    vec3 F0 = mix(vec3(0.04), albedo.rgb, u_Metallic);
+    vec3 F0 = mix(vec3(0.04), albedo.rgb, metallic);
 
     // Roughness：控制微表面的粗糙程度。
     // 限制最小值，避免粗糙度过低时出现数值不稳定。
-    float roughness = clamp(u_Roughness, 0.05, 1.0);
+    roughness = clamp(roughness, 0.05, 1.0);
 
     // Radiance：光源的辐射亮度。
     // 综合光源颜色、光照强度、距离衰减和聚光灯的锥形衰减。
@@ -297,7 +311,7 @@ void main()
     // kD：漫反射能量分配系数。
     // 1.0 - F 表示扣除镜面反射后剩余的能量。
     // 1.0 - Metallic 用于确保金属材质不产生漫反射。
-    vec3 kD = (vec3(1.0) - F) * (1.0 - u_Metallic);
+    vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
 
     // Lo：最终直接光照结果。
     // kD * Albedo / PI：Lambert 漫反射 BRDF。
@@ -310,7 +324,7 @@ void main()
 
     // 环境光
     vec3 Fa = FresnelSchlick(max(dot(N, V), 0.0), F0);
-    vec3 kDa = (vec3(1.0) - Fa) * (1.0 - u_Metallic);
+    vec3 kDa = (vec3(1.0) - Fa) * (1.0 - metallic);
     float ao = 1.0;
     vec3 ambient = kDa * albedo.rgb * u_AmbientStrength * ao;
 

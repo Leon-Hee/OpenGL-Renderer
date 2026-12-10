@@ -209,9 +209,18 @@ void Application::Run()
         "../assets/textures/WallNormal.png"
     );
 
-    Texture woodTexture(
-        "../assets/textures/Wood.png", true
+    Texture diffuseTexture_steel(
+        "../assets/textures/steel-diffuse.png", true
     );
+
+    Texture normalTexture_steel(
+        "../assets/textures/steel-normal.png"
+    );
+
+    Texture ormTexture_steel(
+        "../assets/textures/steel-orm.png"
+    );
+    
 
     Material material(
         shader,
@@ -221,9 +230,12 @@ void Application::Run()
 
     Material floorMaterial(
         shader,
-        woodTexture,
-        normalTexture
+        diffuseTexture_steel,
+        normalTexture_steel,
+        &ormTexture_steel
     );
+
+    
 
     Material windowMaterial(
         shader,
