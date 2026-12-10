@@ -19,12 +19,45 @@ uniform float u_LightQuadratic;
 uniform float u_LightInnerCutoff;
 uniform float u_LightOuterCutoff;
 uniform vec3 u_LightColor;
+uniform vec3 u_CameraPosition;
+uniform float u_Roughness = 0.4;
+uniform float u_Metallic = 0.0; // 金属度，描述有多像金属。0.0非金属，0.5混合，1.0金属。主要选择材质反射行为。
 
 uniform bool u_ShadowEnabled;
 
 uniform sampler2D u_DiffuseTexture;
 uniform sampler2D u_NormalTexture;
 uniform sampler2D u_ShadowMap;
+
+
+const float PI = 3.14159265359;
+
+// 有多少微表面法线恰好朝向能够产生反射的方向
+float DistributionGGX(vec3 N, vec3 H, float roughness) {
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float NdotH = max(dot(N, H), 0.0);
+    float temp = (NdotH * NdotH) * (a2 - 1.0) + 1.0;
+    return a2 / (PI * temp * temp);
+}
+
+float GeometrySchlickGGX(float NdotX, float roughness) {
+    float r = roughness + 1.0;
+    float k = (r * r) / 8.0;
+    return NdotX / (NdotX * (1 - k) + k);
+}
+
+// 这些微表面有多少没有被其他微表面遮挡
+float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
+    float NdotL = max(dot(N, L), 0.0);
+    float NdotV = max(dot(N, V), 0.0);
+    return GeometrySchlickGGX(NdotL, roughness) * GeometrySchlickGGX(NdotV, roughness);
+}
+
+// 这些微表面反射光线的能力有多强
+vec3 FresnelSchlick(float cosTheta, vec3 F0) {
+    return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
 
 void main()
 {
@@ -207,7 +240,79 @@ void main()
     color *= (1.0 - shadow);
     
     FragColor = vec4(color, albedo.a);
-    // FragColor = vec4(normalize(-u_LightDirection) * 0.5 + 0.5, 1.0);
+
+    // 渲染方程在直接光照下简化为：
+    // Lo = (kD * albedo / PI + f_spec) * radiance * NdotL
+    // 分别计算漫反射和镜面反射，再乘以入射光辐射亮度和入射角余弦。
+
+    // F0：垂直入射时的基础反射率。
+    // 非金属使用约 0.04 的基础反射率，金属使用自身的 Albedo 作为反射颜色。
+    vec3 F0 = mix(vec3(0.04), albedo.rgb, u_Metallic);
+
+    // Roughness：控制微表面的粗糙程度。
+    // 限制最小值，避免粗糙度过低时出现数值不稳定。
+    float roughness = clamp(u_Roughness, 0.05, 1.0);
+
+    // Radiance：光源的辐射亮度。
+    // 综合光源颜色、光照强度、距离衰减和聚光灯的锥形衰减。
+    vec3 radiance = u_LightColor * u_Intensity * attenuation * spotIntensity;
+
+    // L：从当前片元指向光源的单位方向向量。
+    vec3 L = lightDirection;
+
+    // V：从当前片元指向摄像机的方向向量。
+    vec3 V = vec3(u_CameraPosition - WorldPosition);
+
+    // H：半程向量，即 L 和 V 的归一化平均方向。
+    // 用于描述微表面法线与理想反射方向的关系。
+    vec3 H = normalize(L + V);
+
+    // NdotL：法线与光照方向的点积。
+    // 表示光线入射角对接收光照强度的影响。
+    float NdotL = max(dot(N, L), 0.0);
+
+    // NdotV：法线与观察方向的点积。
+    // 表示当前表面相对于摄像机的朝向。
+    float NdotV = max(dot(N, V), 0.0);
+
+    // D：GGX 法线分布函数。
+    // 描述有多少微表面法线恰好朝向半程向量 H。
+    float D = DistributionGGX(N, H, roughness);
+
+    // G：Smith 几何函数。
+    // 描述微表面之间的遮蔽和阴影，计算有多少微表面能够参与反射。
+    float G = GeometrySmith(N, V, L, roughness);
+
+    // F：Fresnel 菲涅尔项。
+    // 根据观察角度计算微表面的反射率。
+    // 视线越接近掠射角，反射率通常越高。
+    vec3 F = FresnelSchlick(max(dot(H, V), 0.0), F0);
+
+    // 镜面 BRDF（Cook-Torrance）。
+    // D：微表面法线分布；G：几何遮蔽；F：菲涅尔反射。
+    // 分母是微表面 BRDF 的几何归一化因子。
+    // +0.0001 用于避免分母为零。
+    vec3 f_spec = D * G * F / (4 * NdotL * NdotV + 0.0001);
+
+    // kD：漫反射能量分配系数。
+    // 1.0 - F 表示扣除镜面反射后剩余的能量。
+    // 1.0 - Metallic 用于确保金属材质不产生漫反射。
+    vec3 kD = (vec3(1.0) - F) * (1.0 - u_Metallic);
+
+    // Lo：最终直接光照结果。
+    // kD * Albedo / PI：Lambert 漫反射 BRDF。
+    // f_spec：Cook-Torrance 镜面 BRDF。
+    // radiance：光源辐射亮度。
+    // NdotL：入射角余弦。
+    // 1.0 - shadow：阴影遮挡系数，阴影区域不接收该光源的直接光照。
+    vec3 Lo = (kD * albedo.rgb / PI + f_spec) * radiance * NdotL * (1.0 - shadow);
+
+    // 输出最终颜色。
+    FragColor = vec4(Lo, 1.0);
+
+
+    FragColor = vec4(Lo, 1.0);
+
     FragNormal = vec4(worldNormal, 1.0);
     
 }
