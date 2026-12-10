@@ -1,0 +1,27 @@
+#pragma once
+#include "../Core/GLInclude.h"
+#include "../Resources/CubeMesh.h"
+#include "../Resources/Shader.h"
+#include <array>
+
+class EnvironmentMap
+{
+private:
+    unsigned int m_EnvCubemap = 0; // 最终生成的环境 Cubemap
+    unsigned int m_CaptureFBO = 0; // 用于把渲染结果写入 Cubemap
+    unsigned int m_CaptureRBO = 0; // 提供深度缓冲
+    int m_Size = 512; // Cubemap 每个面的分辨率
+
+    static const glm::mat4 s_CaptureProjection;
+    static const std::array<glm::mat4, 6> s_CaptureViews;
+
+public:
+    EnvironmentMap() = default;
+    ~EnvironmentMap();
+    EnvironmentMap(const EnvironmentMap&) = delete; // 禁止拷贝构造
+    EnvironmentMap& operator=(const EnvironmentMap&) = delete; // 禁止拷贝赋值
+
+    // equirectTextureID: HDRTexture 的 GL id；viewportWidth/Height: 帧缓冲像素尺寸，用于恢复视口
+    void BuildFromEquirect(unsigned int equirectTextureID, Shader& equirectShader, const CubeMesh& cube, int viewportWidth, int viewportHeight);
+    unsigned int GetCubemap() const { return m_EnvCubemap; }
+};

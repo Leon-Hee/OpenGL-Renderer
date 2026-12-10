@@ -128,6 +128,8 @@ add_executable(
     # Editor
     src/Editor/Editor.cpp
     src/Graphics/HDRTexture.cpp
+    src/Resources/CubeMesh.cpp
+    src/Graphics/EnvironmentMap.cpp
 )
 
 # Windows 才需要编译 glad 的源文件

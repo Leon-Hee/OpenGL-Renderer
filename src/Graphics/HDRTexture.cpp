@@ -58,3 +58,8 @@ void HDRTexture::Bind(unsigned int slot) const
     glActiveTexture(GL_TEXTURE0 + slot);
     glBindTexture(GL_TEXTURE_2D, m_RendererID);
 }
+
+unsigned int HDRTexture::GetID() const
+{
+    return m_RendererID;
+}

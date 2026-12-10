@@ -195,6 +195,11 @@ void Application::Run()
         "../assets/shaders/PostEffect.frag"
     );
 
+    Shader equirectShader(
+        "../assets/shaders/equirect.vert",
+        "../assets/shaders/equirect.frag"
+    );
+
     Texture diffuseTexture_window(
         "../assets/textures/window.png", true
     );
@@ -291,6 +296,7 @@ void Application::Run()
 
         5.0f, 0.0f,  5.0f,  5.0f, 5.0f,  0.0f, 1.0f, 0.0f,  1.0f, 0.0f, 0.0f
     };
+    
 
 
     unsigned int indices[] = {
@@ -302,6 +308,11 @@ void Application::Run()
         0, 2, 1,
         1, 2, 3
     };
+
+    CubeMesh cubeMesh;
+    EnvironmentMap envMap;
+    envMap.BuildFromEquirect(skyTexture.GetID(), equirectShader, cubeMesh, framebufferWidth, framebufferHeight);
+
     VertexBufferLayout floorLayout;
 
     floorLayout.PushFloat(3);
@@ -343,6 +354,7 @@ void Application::Run()
         indices,
         sizeof(indices)
     );
+
 
     
 

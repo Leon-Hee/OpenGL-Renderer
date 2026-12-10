@@ -14,6 +14,7 @@ public:
 
     void Bind_2D(unsigned int slot = 0) const;
     void Unbind_2D() const;
+    unsigned int GetID() const;
 };
 
 

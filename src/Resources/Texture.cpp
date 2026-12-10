@@ -72,3 +72,8 @@ void Texture::Unbind_2D() const
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
+unsigned int Texture::GetID() const
+{
+    return m_RendererID;
+}
+

@@ -25,6 +25,8 @@
 #include "../Passes/SSAOPass.h"
 #include "../Passes/TonemapPass.h"
 #include "../Graphics/HDRTexture.h"
+#include "../Resources/CubeMesh.h"
+#include "../Graphics/EnvironmentMap.h"
 
 
 
