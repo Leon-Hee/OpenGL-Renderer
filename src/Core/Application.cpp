@@ -200,6 +200,11 @@ void Application::Run()
         "../assets/shaders/equirect.frag"
     );
 
+    Shader skyShader(
+        "../assets/shaders/skyShader.vert",
+        "../assets/shaders/skyShader.frag"
+    );
+
     Texture diffuseTexture_window(
         "../assets/textures/window.png", true
     );
@@ -407,6 +412,7 @@ void Application::Run()
     TonemapPass tonemapPass(screenQuad, screenShader, renderer);
     SSAOPass ssaoPass(screenQuad, ssaoShader, renderer, framebufferWidth, framebufferHeight, blurShader);
     TransparentPass transparentPass(renderer);
+    SkyPass skyPass(&envMap, &skyShader, &cubeMesh);
 
     auto& shadow = renderPipeline.AddBatch("Shadow", RenderBatchType::Shadow);
     auto& scene = renderPipeline.AddBatch("Scene", RenderBatchType::Scene);
@@ -414,6 +420,7 @@ void Application::Run()
 
     shadow.AddPass(shadowPass);
     scene.AddPass(mainPass);
+    scene.AddPass(skyPass);
     scene.AddPass(transparentPass);
     post.AddPass(ssaoPass);
     post.AddPass(postProcessPass);

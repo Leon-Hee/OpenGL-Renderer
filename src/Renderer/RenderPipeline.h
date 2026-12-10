@@ -1,6 +1,5 @@
 #pragma once
 #include "../Core/GLInclude.h"
-#include "../Core/GLInclude.h"
 #include "../Passes/ShadowPass.h"
 #include "../Passes/MainPass.h"
 #include "../Passes/PostProcessPass.h"
@@ -17,6 +16,8 @@
 #include "../Passes/TransparentPass.h"
 #include "../Passes/SSAOPass.h"
 #include "../Debug/GPUTimer.h"
+
+
 
 
 

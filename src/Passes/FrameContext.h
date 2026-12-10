@@ -4,6 +4,9 @@
 #include "../Core/Camera.h"
 #include "../Renderer/DrawContext.h"
 #include "../Graphics/Framebuffer.h"
+#include "../Resources/Shader.h"
+#include "../Resources/CubeMesh.h"
+#include "../Graphics/EnvironmentMap.h"
 
 struct FrameContext
 {
@@ -16,4 +19,8 @@ struct FrameContext
     unsigned int currentTexture = 0; // 当前纹理
     unsigned int currentFramebuffer = 0; // 最新画面所在frambuffer
     unsigned int targetFramebuffer = 0; // 本次后处理要写入的buffer
+
+    Shader* skyShader;
+    CubeMesh* cube;
+    EnvironmentMap* envMap;
 };

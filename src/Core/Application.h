@@ -27,6 +27,7 @@
 #include "../Graphics/HDRTexture.h"
 #include "../Resources/CubeMesh.h"
 #include "../Graphics/EnvironmentMap.h"
+#include "../Passes/SkyPass.h"
 
 
 

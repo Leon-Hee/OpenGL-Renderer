@@ -39,7 +39,8 @@ void RenderPipeline::Render(
     frameContext.camera = &camera;
     frameContext.queue = &queue;
     frameContext.lightSpaceMatrix = &lightSpaceMatrix;
-    frameContext.SceneFramebuffer = &framebuffer;
+    frameContext.SceneFramebuffer = &framebuffer;;
+
 
     m_Renderer.BeginFrame();
 

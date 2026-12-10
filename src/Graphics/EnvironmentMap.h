@@ -24,4 +24,6 @@ public:
     // equirectTextureID: HDRTexture 的 GL id；viewportWidth/Height: 帧缓冲像素尺寸，用于恢复视口
     void BuildFromEquirect(unsigned int equirectTextureID, Shader& equirectShader, const CubeMesh& cube, int viewportWidth, int viewportHeight);
     unsigned int GetCubemap() const { return m_EnvCubemap; }
+
+    void DrawSkyBox(Shader& shader, const CubeMesh& cube, const glm::mat4& view, const glm::mat4& projection) const;
 };

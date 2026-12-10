@@ -130,6 +130,7 @@ add_executable(
     src/Graphics/HDRTexture.cpp
     src/Resources/CubeMesh.cpp
     src/Graphics/EnvironmentMap.cpp
+    src/Passes/SkyPass.cpp
 )
 
 # Windows 才需要编译 glad 的源文件

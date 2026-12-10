@@ -94,3 +94,23 @@ void EnvironmentMap::BuildFromEquirect(
         glEnable(GL_CULL_FACE);
     }
 }
+
+void EnvironmentMap::DrawSkyBox(Shader& shader, const CubeMesh& cube, const glm::mat4& view, const glm::mat4& projection) const
+{
+    glDepthFunc(GL_LEQUAL);                       // 天空盒深度恒为 1.0，要允许等于
+    GLboolean cullWasOn = glIsEnabled(GL_CULL_FACE);
+    glDisable(GL_CULL_FACE);                      // 相机在立方体内部
+
+    shader.Bind();
+    shader.SetMat4("u_View", glm::mat4(glm::mat3(view)));   // 去掉平移，天空无视差
+    shader.SetMat4("u_Projection", projection);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_EnvCubemap);
+    shader.SetInt("u_EnvMap", 0);
+    cube.Draw();
+
+    if (cullWasOn) {
+        glEnable(GL_CULL_FACE);
+    }
+    glDepthFunc(GL_LESS);                         // 恢复
+}
