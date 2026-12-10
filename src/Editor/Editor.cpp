@@ -33,7 +33,7 @@ void Editor::BeginFrame()
     ImGui::NewFrame();
 }
 
-void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& renderer)
+void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& renderer, RenderQueue& renderQueue)
 {
     // =========================
     // Main Menu Bar
@@ -154,7 +154,20 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& ren
         renderPipeline.SetPostProcessEnabled(postProcess);
     }
 
+    ImGui::End();
+
+    ImGui::Begin("General Settings");
     ImGui::SliderFloat("Ambient", &renderer.m_AmbientStrength, 0.03f, 0.2f, "%.3f");
+
+    for (size_t i = 0; i < renderQueue.GetOpaqueItems().size(); ++i)
+    {
+        Material& mat = renderQueue.GetOpaqueItems()[i].m_Mesh->GetMaterial();   // 注意 Material& 的 &
+        ImGui::PushID((int)i);
+        ImGui::Text("Object %zu", i);
+        ImGui::SliderFloat("Metallic",  &mat.m_Metallic,  0.0f, 1.0f);
+        ImGui::SliderFloat("Roughness", &mat.m_Roughness, 0.0f, 1.0f);
+        ImGui::PopID();
+    }
 
     ImGui::End();
 }

@@ -14,6 +14,9 @@ private:
     Texture* m_NormalTexture;
     RenderType m_RenderType;
 public:
+    float m_Metallic = 0.0;
+    float m_Roughness = 0.5f;
+
     Material(Shader& shader, Texture& diffuseTexture, Texture& normalTexture);
     void Bind() const;
     void SetFloat(const std::string& name, float value);
