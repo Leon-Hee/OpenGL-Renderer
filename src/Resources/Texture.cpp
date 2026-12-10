@@ -1,7 +1,7 @@
 #include "Texture.h"
+#include <iostream>
 #define STB_IMAGE_IMPLEMENTATION
 #include "../../third_party/stb/stb_image.h"
-#include <iostream>
 
 Texture::Texture(const std::string& path, bool srgb)
 {
@@ -63,7 +63,7 @@ Texture::~Texture()
 }
 void Texture::Bind_2D(unsigned int slot) const
 {
-    glActiveTexture(GL_TEXTURE0+ slot);
+    glActiveTexture(GL_TEXTURE0 + slot);
     glBindTexture(GL_TEXTURE_2D, m_RendererID);
 }
     

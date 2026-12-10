@@ -1,6 +1,5 @@
 #include <iostream>
 #include "GLInclude.h"
-
 #include "Window.h"
 #include "../Renderer/Renderer.h"
 #include "../Resources/VertexBuffer.h"
@@ -25,6 +24,7 @@
 #include "../Renderer/RenderBatch.h"
 #include "../Passes/SSAOPass.h"
 #include "../Passes/TonemapPass.h"
+#include "../Graphics/HDRTexture.h"
 
 
 

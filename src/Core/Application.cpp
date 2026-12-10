@@ -79,7 +79,7 @@ void Application::ProcessInput(Window& window) {
     }
 
     static bool s_WasTabPressed = false;
-    bool tab = glfwGetKey(window.GetNativeWindow(), GLFW_KEY_TAB) == GLFW_PRESS;
+    bool tab = glfwGetKey(window.GetNativeWindow(), GLFW_KEY_E) == GLFW_PRESS;
     if (tab && !s_WasTabPressed)
     {
         s_UIMode = !s_UIMode;
@@ -220,6 +220,10 @@ void Application::Run()
     Texture ormTexture_steel(
         "../assets/textures/steel-orm.png"
     );
+
+    HDRTexture skyTexture(
+        "../assets/textures/sky.hdr"
+    );
     
 
     Material material(
@@ -350,8 +354,8 @@ void Application::Run()
     RenderQueue queue;
     
     Light light(
-        LightType::Directional, 
-        glm::vec3(0.0f),
+        LightType::Spot, 
+        glm::vec3(1.0f, 1.0f, 1.0f),
         glm::vec3(-1.0f, -1.0f, -1.0f), 
         glm::vec3(1.0f), 
         1.0f, 
