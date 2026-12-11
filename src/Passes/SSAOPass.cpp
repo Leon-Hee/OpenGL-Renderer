@@ -96,14 +96,16 @@ void SSAOPass::Render(
     m_BlurShader.Bind();
     m_BlurShader.SetInt("colorTexture", 0);
     m_BlurShader.SetInt("aoTexture", 1);
+    
 
-    glActiveTexture(0);
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, colorTexture);
-    glActiveTexture(1);
+    glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, m_AOFramebuffer.GetColorAttachment());
 
     m_ScreenQuad.Draw();
 
+    glActiveTexture(GL_TEXTURE0);  
 
     m_Framebuffer.Unbind();
 }

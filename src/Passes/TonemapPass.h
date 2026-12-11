@@ -10,7 +10,7 @@ private:
     ScreenQuad& m_ScreenQuad;
     Shader& m_Shader;
     Renderer& m_Renderer;
-    float m_Exposure = 1.0f;
+    float m_Exposure = 0.5f;
 
 public:
     TonemapPass(ScreenQuad& screenquad, Shader& shader, Renderer& renderer);

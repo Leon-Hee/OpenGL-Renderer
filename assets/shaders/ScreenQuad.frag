@@ -3,7 +3,7 @@
 in vec2 TexCoords;
 
 uniform sampler2D screenTexture;
-uniform float u_Exposure = 0.5;
+uniform float u_Exposure = 0.5f;
 
 out vec4 FragColor;
 

@@ -2,6 +2,7 @@
 #include "imgui.h"
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
+#include <algorithm>
 
 Editor::Editor()
 {
@@ -35,6 +36,9 @@ void Editor::BeginFrame()
 
 void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& renderer, RenderQueue& renderQueue)
 {
+    const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+    const float margin = 20.0f;
+
     // =========================
     // Main Menu Bar
     // =========================
@@ -86,6 +90,8 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& ren
     ImGui::EndMainMenuBar();
 
 
+    ImGui::SetNextWindowPos(ImVec2(margin, 50.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(300.0f, 0.0f), ImGuiCond_Always);
     ImGui::Begin("GPU Profiling");
 
 
@@ -128,6 +134,12 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& ren
 
     ImGui::End();
 
+    const float settingsWidth = std::min(310.0f, std::max(0.0f, displaySize.x - margin * 2.0f));
+    ImGui::SetNextWindowPos(
+        ImVec2(std::max(margin, displaySize.x - settingsWidth - margin), 50.0f),
+        ImGuiCond_Always
+    );
+    ImGui::SetNextWindowSize(ImVec2(settingsWidth, 0.0f), ImGuiCond_Always);
     ImGui::Begin("Render Settings");
 
     bool shadow = renderPipeline.IsShadowEnabled();
@@ -156,6 +168,15 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& ren
 
     ImGui::End();
 
+    const float generalWidth = std::min(420.0f, std::max(0.0f, displaySize.x - margin * 2.0f));
+    ImGui::SetNextWindowPos(
+        ImVec2(
+            std::max(margin, displaySize.x - generalWidth - margin),
+            std::max(margin, displaySize.y - 360.0f)
+        ),
+        ImGuiCond_Always
+    );
+    ImGui::SetNextWindowSize(ImVec2(generalWidth, 0.0f), ImGuiCond_Always);
     ImGui::Begin("General Settings");
     ImGui::SliderFloat("Ambient", &renderer.m_AmbientStrength, 0.03f, 0.2f, "%.3f");
 

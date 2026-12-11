@@ -1,4 +1,5 @@
 #include "TonemapPass.h"
+#include <iostream>
 
 TonemapPass::TonemapPass(ScreenQuad& screenquad, Shader& shader, Renderer& renderer)
     : m_ScreenQuad(screenquad), m_Shader(shader), m_Renderer(renderer)
@@ -18,10 +19,13 @@ void TonemapPass::Execute(FrameContext& frame)
 
     m_Shader.Bind();
     m_Shader.SetInt("screenTexture", 0);
+
+
     m_Shader.SetFloat("u_Exposure", m_Exposure);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, frame.currentTexture);
+
 
     m_ScreenQuad.Draw();
 
