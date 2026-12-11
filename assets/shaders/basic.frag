@@ -25,13 +25,14 @@ uniform float u_Metallic = 0.0; // 金属度，描述有多像金属。0.0非金
 uniform float u_AmbientStrength;
 uniform int u_HasORMMap;
 
+
 uniform bool u_ShadowEnabled;
 
 uniform sampler2D u_DiffuseTexture;
 uniform sampler2D u_NormalTexture;
 uniform sampler2D u_ShadowMap;
 uniform sampler2D u_ORMMap;
-
+uniform samplerCube u_IrradianceMap;
 
 
 const float PI = 3.14159265359;
@@ -61,6 +62,11 @@ float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
 // 这些微表面反射光线的能力有多强
 vec3 FresnelSchlick(float cosTheta, vec3 F0) {
     return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
+
+// 环境光用的带粗糙度的 Fresnel
+vec3 FresnelSchlickRoughness(float cosTheta, vec3 F0, float roughness) {
+    return F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0); 
 }
 
 void main()
@@ -275,7 +281,7 @@ void main()
     vec3 L = lightDirection;
 
     // V：从当前片元指向摄像机的方向向量。
-    vec3 V = vec3(u_CameraPosition - WorldPosition);
+    vec3 V = normalize(u_CameraPosition - WorldPosition);
 
     // H：半程向量，即 L 和 V 的归一化平均方向。
     // 用于描述微表面法线与理想反射方向的关系。
@@ -322,16 +328,17 @@ void main()
     // 1.0 - shadow：阴影遮挡系数，阴影区域不接收该光源的直接光照。
     vec3 Lo = (kD * albedo.rgb / PI + f_spec) * radiance * NdotL * (1.0 - shadow);
 
-    // 环境光
-    vec3 Fa = FresnelSchlick(max(dot(N, V), 0.0), F0);
-    vec3 kDa = (vec3(1.0) - Fa) * (1.0 - metallic);
-    float ao = 1.0;
-    vec3 ambient = kDa * albedo.rgb * u_AmbientStrength * ao;
 
-    vec3 OutColor = ambient + Lo;
+    // 环境光，加上粗糙度并采用光照贴图
+    vec3 Fa_rough = FresnelSchlickRoughness(max(dot(N, V), 0.0), F0, roughness);
+    vec3 kD_rough = (vec3(1.0) - Fa_rough) * (1.0 - metallic);
+    vec3 irradiance = texture(u_IrradianceMap, N).rgb;
+    vec3 ambient_rough = kD_rough * albedo.rgb * u_AmbientStrength * irradiance;
+
+    vec3 OutColor = ambient_rough + Lo;
 
     // 输出最终颜色。
-    FragColor = vec4(OutColor, 1.0);
+    FragColor = vec4(OutColor, albedo.a);
     
 
     FragNormal = vec4(worldNormal, 1.0);

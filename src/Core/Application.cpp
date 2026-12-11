@@ -317,6 +317,8 @@ void Application::Run()
     CubeMesh cubeMesh;
     EnvironmentMap envMap;
     envMap.BuildFromEquirect(skyTexture.GetID(), equirectShader, cubeMesh, framebufferWidth, framebufferHeight);
+    envMap.BuildIrradiance(cubeMesh, 32);
+    renderer.SetEnvironmentMap(&envMap);
 
     VertexBufferLayout floorLayout;
 

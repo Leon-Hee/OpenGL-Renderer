@@ -15,6 +15,9 @@ private:
     static const glm::mat4 s_CaptureProjection;
     static const std::array<glm::mat4, 6> s_CaptureViews;
 
+    unsigned int m_IrradianceMap = 0;
+    std::unique_ptr<Shader> m_IrradianceShader;
+
 public:
     EnvironmentMap() = default;
     ~EnvironmentMap();
@@ -26,4 +29,9 @@ public:
     unsigned int GetCubemap() const { return m_EnvCubemap; }
 
     void DrawSkyBox(Shader& shader, const CubeMesh& cube, const glm::mat4& view, const glm::mat4& projection) const;
+
+    void BuildIrradiance(const CubeMesh& cubeMesh, unsigned int size = 32);
+    void BindIrradiance(unsigned int unit) const;
+
+
 };

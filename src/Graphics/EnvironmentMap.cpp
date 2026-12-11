@@ -114,3 +114,77 @@ void EnvironmentMap::DrawSkyBox(Shader& shader, const CubeMesh& cube, const glm:
     }
     glDepthFunc(GL_LESS);                         // 恢复
 }
+
+void EnvironmentMap::BuildIrradiance(const CubeMesh& cubeMesh, unsigned int size)
+{
+    m_IrradianceShader = std::make_unique<Shader>(
+        "../assets/shaders/equirect.vert",
+        "../assets/shaders/irradiance_convolution.frag"
+    );
+
+    // CubeMap: 32*32 , RGB16F
+    glGenTextures(1, &m_IrradianceMap);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_IrradianceMap);
+    for(unsigned int i = 0; i < 6; i++) {
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB16F, size, size, 0, GL_RGB, GL_FLOAT, nullptr);
+    }
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    
+    // 临时FBO + 深度RBO（不能被shader采样） 32尺寸
+    GLint prevFBO = 0;
+    GLint prevViewPort[4]; // 保存之前的 Viewport 参数
+
+    // 查询当前绑定的 Framebuffer ID，并保存到 prevFBO
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFBO);
+    glGetIntegerv(GL_VIEWPORT, prevViewPort);
+    GLboolean cullWasOn = glIsEnabled(GL_CULL_FACE);
+
+    GLuint fbo, rbo;
+    glGenFramebuffers(1, &fbo);
+    glGenRenderbuffers(1, &rbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+    //GL_DEPTH_COMPONENT24	深度格式，24 位深度精度
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, size, size);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
+
+    m_IrradianceShader->Bind();
+    m_IrradianceShader->SetInt("u_EnvMap", 0);
+    m_IrradianceShader->SetMat4("u_Projection", s_CaptureProjection);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_EnvCubemap);
+
+    // 设置当前渲染区域为 size × size
+    glViewport(0, 0, size, size);
+    // 开启背面剔除，可能导致需要渲染的立方体面被剔除
+    glDisable(GL_CULL_FACE);
+
+    for(unsigned int i = 0; i < 6; i++) {
+        // 视角
+        m_IrradianceShader->SetMat4("u_View", s_CaptureViews[i]);
+        // 将一个 2D Texture 或 Cubemap 的某一个面，挂载到当前绑定的 Framebuffer 上，作为渲染目标
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, m_IrradianceMap, 0);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        cubeMesh.Draw();
+    }
+
+    // 恢复状态并释放临时对象
+    glBindFramebuffer(GL_FRAMEBUFFER, prevFBO);
+    glViewport(prevViewPort[0], prevViewPort[1], prevViewPort[2], prevViewPort[3]);
+    if(cullWasOn) {
+        glEnable(GL_CULL_FACE);
+    }
+    glDeleteFramebuffers(1, &fbo);
+    glDeleteRenderbuffers(1, &rbo);
+}
+
+void EnvironmentMap::BindIrradiance(unsigned int unit) const
+{
+    glActiveTexture(GL_TEXTURE0 + unit);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_IrradianceMap);
+}

@@ -178,7 +178,7 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& ren
     );
     ImGui::SetNextWindowSize(ImVec2(generalWidth, 0.0f), ImGuiCond_Always);
     ImGui::Begin("General Settings");
-    ImGui::SliderFloat("Ambient", &renderer.m_AmbientStrength, 0.03f, 0.2f, "%.3f");
+    ImGui::SliderFloat("Ambient", &renderer.m_AmbientStrength, 0.00f, 1.0f, "%.3f");
 
     for (size_t i = 0; i < renderQueue.GetOpaqueItems().size(); ++i)
     {

@@ -47,6 +47,8 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
     material.SetFloat("u_Metallic", material.m_Metallic);
     material.SetFloat("u_Roughness", material.m_Roughness);
     material.SetInt("u_HasORMMap", material.HasORMTexture() ? 1 : 0);
+    m_EnvMap->BindIrradiance(5);
+    material.SetInt("u_IrradianceMap", 5);
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(
         GL_TEXTURE_2D,
@@ -265,4 +267,9 @@ void Renderer::SetCullFace(unsigned int mode)
 void Renderer::ClearDepth()
 {
     glClear(GL_DEPTH_BUFFER_BIT);
+}
+
+void Renderer::SetEnvironmentMap(EnvironmentMap* envMap)
+{
+    m_EnvMap = envMap;
 }
