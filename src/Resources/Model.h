@@ -14,10 +14,8 @@ class Model {
 public:
     Model(const std::string& objPath, Shader& shader, Texture& white, Texture& flatNormal);
 
-    void SetShader(Shader& s) 
-    { 
-        std::cout << "[Model] SetShader\n";
-        if (m_Material) m_Material->SetShader(s);
+    void SetShader(Shader& s) { 
+        for (auto& m : m_Materials) m->SetShader(s); 
     }
     void Submit(RenderQueue& q, Transform& t) const {
         for (auto& m : m_Meshes) q.Submit(*m, t);
@@ -33,7 +31,9 @@ public:
 
 private:
     std::string m_Name;
-    std::unique_ptr<Texture>  m_Diffuse;    // 模型自带的漫反射贴图（可能为空）
-    std::unique_ptr<Material> m_Material;
-    std::vector<std::unique_ptr<Mesh>> m_Meshes;
+
+    std::vector<std::unique_ptr<Texture>>  m_Textures;   // 每个材质一张，空的用兜底
+    std::vector<std::unique_ptr<Material>> m_Materials;
+    std::vector<std::unique_ptr<Mesh>>     m_Meshes;
+    Shader* m_CurrentShader = nullptr;
 };

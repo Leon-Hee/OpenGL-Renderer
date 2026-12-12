@@ -258,7 +258,9 @@ void Editor::DrawScenePanel(SceneState& s)
     } else {
         ImGui::TextUnformatted("No .obj in assets/models");
     }
-    if (ImGui::Button("Rescan models")) s.ScanModels("../assets/models");
+    if (ImGui::Button("Rescan models")) {
+        s.ScanModels("../assets/model");
+    }
 
     ImGui::Separator();
 
