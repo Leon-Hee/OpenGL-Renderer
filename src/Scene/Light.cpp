@@ -128,3 +128,19 @@ float Light::GetOuterCutoff() const
 {
     return m_OuterCutOff;
 }
+
+void Light::SetSpotAngles(float innerDeg, float outerDeg)
+{
+    m_InnerCutOff = glm::cos(glm::radians(innerDeg));
+    m_OuterCutOff = glm::cos(glm::radians(outerDeg));
+}
+
+float Light::GetInnerDeg() const
+{
+    return glm::degrees(glm::acos(glm::clamp(m_InnerCutOff, -1.0f, 1.0f)));
+}
+
+float Light::GetOuterDeg() const
+{
+    return glm::degrees(glm::acos(glm::clamp(m_OuterCutOff, -1.0f, 1.0f)));
+}

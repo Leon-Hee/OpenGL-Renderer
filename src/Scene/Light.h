@@ -65,6 +65,10 @@ public:
 
     void SetOuterCutoff(float cutoff); // 存cos值
     float GetOuterCutoff() const;
+
+    void SetSpotAngles(float innerDeg, float outerDeg); // 传入角度，内部存 cos
+    float GetInnerDeg() const;
+    float GetOuterDeg() const;
 };
 
 
