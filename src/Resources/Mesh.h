@@ -10,7 +10,7 @@
 class Mesh // 把“几何数据 + 几何布局 + 材质”组织成一个可以被绘制的 Renderable Object。
 {
 private:
-    Material m_Material; // 材质
+    Material& m_Material; // 材质
     VertexArray m_VertexArray; 
     VertexBuffer m_VertexBuffer;
     VertexBufferLayout m_vertexBufferLayout;

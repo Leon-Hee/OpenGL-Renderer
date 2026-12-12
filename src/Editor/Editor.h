@@ -5,6 +5,7 @@
 #include "../Renderer/RenderQueue.h"
 #include "../Passes/TonemapPass.h"
 #include "../Graphics/EnvironmentMap.h"
+#include "../Scene/SceneState.h"
 
 class Editor
 {
@@ -22,10 +23,13 @@ public:
         Renderer& renderer, 
         RenderQueue& renderQueue, 
         TonemapPass& tonemapPass, 
-        EnvironmentMap& envMap
+        EnvironmentMap& envMap,
+        SceneState& state
     );
     void EndFrame();
     void Shutdown();
+
+    void DrawScenePanel(SceneState& s);
 };
 
 

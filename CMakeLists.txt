@@ -134,6 +134,7 @@ add_executable(
     src/Resources/ShaderLibrary.h
     third_party/tinyobjloader.h
     src/Resources/Model.cpp
+    src/Scene/SceneState.h
     
     
     

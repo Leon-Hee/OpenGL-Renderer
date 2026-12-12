@@ -30,6 +30,7 @@
 #include "../Passes/SkyPass.h"
 #include "../Resources/ShaderLibrary.h"
 #include "../Resources/Model.h"
+#include "../Scene/SceneState.h"
 
 
 

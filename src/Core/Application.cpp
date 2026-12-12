@@ -166,10 +166,6 @@ void Application::Run()
         &camera
     );
 
-    ShaderLibrary shaderLib;
-    shaderLib.Add("PBR + IBL", "../assets/shaders/basic.vert", "../assets/shaders/basic.frag");
-    shaderLib.Add("Unlit",     "../assets/shaders/basic.vert", "../assets/shaders/test/test_01.frag");
-    shaderLib.Add("Normals",   "../assets/shaders/basic.vert", "../assets/shaders/test/test_02.frag");
 
     Shader shader(
         "../assets/shaders/basic.vert",
@@ -241,10 +237,34 @@ void Application::Run()
         "../assets/textures/hdr/sky_03.hdr"
     );
 
+
+    Texture whiteTex("../assets/textures/white.png", true);
+    Texture flatNormalTex("../assets/textures/flat_normal.png");
+
+    SceneState state;
+    state.white = &whiteTex;
+    state.flatNormal = &flatNormalTex;
+    state.shaders.Add("PBR + IBL", "../assets/shaders/basic.vert", "../assets/shaders/basic.frag");
+    state.shaders.Add("Unlit",     "../assets/shaders/basic.vert", "../assets/shaders/test/test_01.frag");
+    state.shaders.Add("Normals",   "../assets/shaders/basic.vert", "../assets/shaders/test/test_02.frag");
+    state.lights.push_back(Light(
+        LightType::Spot, 
+        glm::vec3(1.0f, 1.0f, 1.0f),
+        glm::vec3(-1.0f, -1.0f, -1.0f), 
+        glm::vec3(1.0f), 
+        1.0f, 
+        1.0f, 
+        0.09f, 
+        0.032f,
+        glm::cos(glm::radians(22.5f)),
+        glm::cos(glm::radians(25.5f))
+    ));
+    state.ScanModels("../assets/model");
+
     
 
     Material material(
-        shaderLib.Get(0),
+        state.shaders.Get(0),
         diffuseTexture,
         normalTexture
     );
@@ -369,10 +389,7 @@ void Application::Run()
         sizeof(indices)
     );
 
-    Texture whiteTex("../assets/textures/white.png", true);
-    Texture flatNormalTex("../assets/textures/flat_normal.png");
-    Model testModel("../assets/model/realistic-human-obj/realistic-human.obj", shaderLib.Get(0), whiteTex, flatNormalTex);
-    Transform testT(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec3(1.0f));
+    
     
 
 
@@ -384,24 +401,6 @@ void Application::Run()
 
 
     RenderQueue queue;
-    
-
-    std::vector<Light> lights;
-
-    
-
-    lights.push_back(Light(
-        LightType::Spot, 
-        glm::vec3(1.0f, 1.0f, 1.0f),
-        glm::vec3(-1.0f, -1.0f, -1.0f), 
-        glm::vec3(1.0f), 
-        1.0f, 
-        1.0f, 
-        0.09f, 
-        0.032f,
-        glm::cos(glm::radians(22.5f)),
-        glm::cos(glm::radians(25.5f))
-    ));
     
 
     float lastFrame = 0.0f;
@@ -467,13 +466,13 @@ void Application::Run()
         }
 
 
-        glm::vec3 dir = glm::normalize(lights[0].GetDirection());
+        glm::vec3 dir = glm::normalize(state.lights[0].GetDirection());
 
         // 如果dir接近Y轴就不能使用（0， 1， 0）作为up，否则会NAN
         glm::vec3 up = (glm::abs(dir.y) > 0.99f) ? glm::vec3(0, 0, 1) : glm::vec3(0, 1, 0);
 
         glm::mat4 lightView(1.0f), lightProj(1.0f);
-        if (lights[0].GetType() == LightType::Directional)
+        if (state.lights[0].GetType() == LightType::Directional)
         {
             glm::vec3 sceneCenter(0.0f);
             float distance = 30.0f;
@@ -491,7 +490,7 @@ void Application::Run()
         {
             // 获取聚光灯外锥角的余弦值，并通过 acos 还原半角
             // GetOuterCutoff() 返回的是 cos(外锥半角)
-            float outerHalfAngle = glm::degrees(glm::acos(lights[0].GetOuterCutoff()));
+            float outerHalfAngle = glm::degrees(glm::acos(state.lights[0].GetOuterCutoff()));
 
             // 计算阴影相机的 FOV
             // 外锥半角 × 2 得到光锥全角
@@ -500,7 +499,7 @@ void Application::Run()
             float shadowFov = glm::min(outerHalfAngle * 2.0f + 4.0f, 170.0f);
 
             Camera lightCamera(2048.0f, 2048.0f, shadowFov, 1.0f, 100.0f,
-                            lights[0].GetPosition(), dir, up);
+                            state.lights[0].GetPosition(), dir, up);
             lightView = lightCamera.GetViewMatrix();
             lightProj = lightCamera.GetProjectionMatrix();
         }
@@ -513,7 +512,7 @@ void Application::Run()
             projection,
             lightSpaceMatrix, 
             shadowMap.GetDepthTexture(),
-            &lights
+            &state.lights
         };
 
         
@@ -524,9 +523,10 @@ void Application::Run()
         queue.Submit(mesh, transform2);
         queue.Submit(mesh_2, transform);
         queue.Submit(floorMesh, floorTransform);      
-        if (testModel.IsValid()) {
-            testModel.Submit(queue, testT);
-        } 
+        for (auto& o : state.objects) {
+            o->transform = Transform(o->pos, o->rot, glm::vec3(o->scale));
+            o->model->Submit(queue, o->transform);
+        }
      
 
         editor.BeginFrame(); 
@@ -543,7 +543,7 @@ void Application::Run()
 
         
 
-        editor.Draw(renderPipeline, deltaTime, renderer, queue, tonemapPass, envMap);
+        editor.Draw(renderPipeline, deltaTime, renderer, queue, tonemapPass, envMap, state);
 
         editor.EndFrame();
 

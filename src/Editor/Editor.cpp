@@ -40,7 +40,8 @@ void Editor::Draw(
     float deltaTime, Renderer& renderer, 
     RenderQueue& renderQueue, 
     TonemapPass& tonemapPass,
-    EnvironmentMap& envMap
+    EnvironmentMap& envMap,
+    SceneState& state
 )
 {
     const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
@@ -218,6 +219,8 @@ void Editor::Draw(
     }
 
     ImGui::End();
+
+    DrawScenePanel(state);
 }
 
 void Editor::EndFrame()
@@ -231,4 +234,59 @@ void Editor::Shutdown()
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
+}
+
+
+void Editor::DrawScenePanel(SceneState& s)
+{
+    ImGui::Begin("Scene");
+
+    // ---- 添加模型 ----
+    static int sel = 0;
+    if (!s.modelFiles.empty()) {
+        sel = std::min(sel, (int)s.modelFiles.size() - 1);
+        std::string cur = std::filesystem::path(s.modelFiles[sel]).filename().string();
+        if (ImGui::BeginCombo("Model file", cur.c_str())) {
+            for (int i = 0; i < (int)s.modelFiles.size(); ++i) {
+                std::string n = std::filesystem::path(s.modelFiles[i]).filename().string();
+                if (ImGui::Selectable(n.c_str(), i == sel)) sel = i;
+            }
+            ImGui::EndCombo();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Add")) s.AddModel(s.modelFiles[sel]);
+    } else {
+        ImGui::TextUnformatted("No .obj in assets/models");
+    }
+    if (ImGui::Button("Rescan models")) s.ScanModels("../assets/models");
+
+    ImGui::Separator();
+
+    // ---- 已有对象 ----
+    int removeObj = -1;
+    const auto& es = s.shaders.GetEntries();
+    for (int i = 0; i < (int)s.objects.size(); ++i) {
+        SceneObject& o = *s.objects[i];
+        ImGui::PushID(i);
+        if (ImGui::TreeNode(o.name.c_str())) {
+            if (ImGui::BeginCombo("Shader", es[o.shaderIndex].name.c_str())) {
+                for (int k = 0; k < (int)es.size(); ++k) {
+                    if (ImGui::Selectable(es[k].name.c_str(), k == o.shaderIndex)) {
+                        o.shaderIndex = k;
+                        o.model->SetShader(*es[k].shader);
+                    }
+                }
+                ImGui::EndCombo();
+            }
+            ImGui::DragFloat3("Position", &o.pos.x, 0.02f);
+            ImGui::DragFloat3("Rotation", &o.rot.x, 0.5f);
+            ImGui::DragFloat("Scale", &o.scale, 0.01f, 0.01f, 20.0f);
+            if (ImGui::Button("Delete")) removeObj = i;
+            ImGui::TreePop();
+        }
+        ImGui::PopID();
+    }
+    if (removeObj >= 0) s.objects.erase(s.objects.begin() + removeObj);
+
+    ImGui::End();
 }

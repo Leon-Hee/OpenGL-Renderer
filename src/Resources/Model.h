@@ -8,6 +8,7 @@
 #include "Shader.h"
 #include "../Renderer/RenderQueue.h"
 #include "../Scene/Transform.h"
+#include <iostream>
 
 class Model {
 public:
@@ -15,8 +16,9 @@ public:
 
     void SetShader(Shader& s) 
     { 
+        std::cout << "[Model] SetShader\n";
         if (m_Material) m_Material->SetShader(s);
-     }
+    }
     void Submit(RenderQueue& q, Transform& t) const {
         for (auto& m : m_Meshes) q.Submit(*m, t);
     }
