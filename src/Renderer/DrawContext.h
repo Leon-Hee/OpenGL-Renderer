@@ -11,8 +11,9 @@ struct DrawContext
 
     unsigned int shadowMap;
 
-    const Light& light;
+    const std::vector<Light>* lights;
 
     bool shadowEnabled = true;
     bool ssaoEnabled = true;
+    
 };

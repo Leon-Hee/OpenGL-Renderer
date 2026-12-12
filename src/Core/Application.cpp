@@ -374,7 +374,12 @@ void Application::Run()
 
     RenderQueue queue;
     
-    Light light(
+
+    std::vector<Light> lights;
+
+    
+
+    lights.push_back(Light(
         LightType::Spot, 
         glm::vec3(1.0f, 1.0f, 1.0f),
         glm::vec3(-1.0f, -1.0f, -1.0f), 
@@ -385,8 +390,7 @@ void Application::Run()
         0.032f,
         glm::cos(glm::radians(22.5f)),
         glm::cos(glm::radians(25.5f))
-    );
-
+    ));
     
 
     float lastFrame = 0.0f;
@@ -452,13 +456,13 @@ void Application::Run()
         }
 
 
-        glm::vec3 dir = glm::normalize(light.GetDirection());
+        glm::vec3 dir = glm::normalize(lights[0].GetDirection());
 
         // 如果dir接近Y轴就不能使用（0， 1， 0）作为up，否则会NAN
         glm::vec3 up = (glm::abs(dir.y) > 0.99f) ? glm::vec3(0, 0, 1) : glm::vec3(0, 1, 0);
 
         glm::mat4 lightView(1.0f), lightProj(1.0f);
-        if (light.GetType() == LightType::Directional)
+        if (lights[0].GetType() == LightType::Directional)
         {
             glm::vec3 sceneCenter(0.0f);
             float distance = 30.0f;
@@ -476,7 +480,7 @@ void Application::Run()
         {
             // 获取聚光灯外锥角的余弦值，并通过 acos 还原半角
             // GetOuterCutoff() 返回的是 cos(外锥半角)
-            float outerHalfAngle = glm::degrees(glm::acos(light.GetOuterCutoff()));
+            float outerHalfAngle = glm::degrees(glm::acos(lights[0].GetOuterCutoff()));
 
             // 计算阴影相机的 FOV
             // 外锥半角 × 2 得到光锥全角
@@ -485,7 +489,7 @@ void Application::Run()
             float shadowFov = glm::min(outerHalfAngle * 2.0f + 4.0f, 170.0f);
 
             Camera lightCamera(2048.0f, 2048.0f, shadowFov, 1.0f, 100.0f,
-                            light.GetPosition(), dir, up);
+                            lights[0].GetPosition(), dir, up);
             lightView = lightCamera.GetViewMatrix();
             lightProj = lightCamera.GetProjectionMatrix();
         }
@@ -498,7 +502,7 @@ void Application::Run()
             projection,
             lightSpaceMatrix, 
             shadowMap.GetDepthTexture(),
-            light
+            &lights
         };
 
         

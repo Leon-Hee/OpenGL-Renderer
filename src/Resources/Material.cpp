@@ -106,3 +106,8 @@ Texture* Material::GetORMTexture() const
 {
     return m_ORMTexture;
 }
+
+Shader* Material::GetShader() const
+{
+    return m_Shader;
+}

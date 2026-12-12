@@ -76,84 +76,7 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
         "u_ShadowEnabled",
         context.shadowEnabled ? 1 : 0
     );
-    if (context.light.GetType() == LightType::Directional)
-    {
-        material.SetInt("u_LightType", 0);
-        material.SetVec3(
-            "u_LightDirection",
-            context.light.GetDirection()
-        );
-        
-    }
-
-    else if (context.light.GetType() == LightType::Point)
-    {
-        material.SetInt("u_LightType", 1);
-        material.SetVec3(
-            "u_LightPosition",
-            context.light.GetPosition()
-        );
-        material.SetFloat(
-            "u_LightConstant",
-            context.light.GetConstant()
-        );
-
-        material.SetFloat(
-            "u_LightLinear",
-            context.light.GetLinear()
-        );
-
-        material.SetFloat(
-            "u_LightQuadratic",
-            context.light.GetQuadratic()
-        );
-
-        
-    }
-
-    else if (context.light.GetType() == LightType::Spot)
-    {
-        material.SetInt("u_LightType", 2);
-
-        material.SetVec3(
-            "u_LightPosition",
-            context.light.GetPosition()
-        );
-
-        material.SetVec3(
-            "u_LightDirection",
-            context.light.GetDirection()
-        );
-
-        material.SetFloat(
-            "u_LightConstant",
-            context.light.GetConstant()
-        );
-
-        material.SetFloat(
-            "u_LightLinear",
-            context.light.GetLinear()
-        );
-
-        material.SetFloat(
-            "u_LightQuadratic",
-            context.light.GetQuadratic()
-        );
-
-        material.SetFloat(
-            "u_LightInnerCutoff",
-            context.light.GetInnerCutoff()
-        );
-
-        material.SetFloat(
-            "u_LightOuterCutoff",
-            context.light.GetOuterCutoff()
-        );
-
-        
-    }
-    material.SetVec3("u_LightColor", context.light.GetColor());
-    material.SetFloat("u_Intensity", context.light.GetIntensity());
+    UploadLights(*material.GetShader(), *context.lights);
     renderItem.m_Mesh->Draw();
 }
 
@@ -277,4 +200,25 @@ void Renderer::ClearDepth()
 void Renderer::SetEnvironmentMap(EnvironmentMap* envMap)
 {
     m_EnvMap = envMap;
+}
+
+void Renderer::UploadLights(Shader& s, const std::vector<Light>& lights)
+{
+    int n = std::min((int)lights.size(), 8);
+    s.SetInt("u_LightCount", n);
+    for (int i = 0; i < n; ++i)
+    {
+        const Light& l = lights[i];
+        std::string p = "u_Lights[" + std::to_string(i) + "].";
+        s.SetInt  (p + "type",        (int)l.GetType());
+        s.SetVec3 (p + "position",    l.GetPosition());
+        s.SetVec3 (p + "direction",   glm::normalize(l.GetDirection()));
+        s.SetVec3 (p + "color",       l.GetColor());
+        s.SetFloat(p + "intensity",   l.GetIntensity());
+        s.SetFloat(p + "constant",    l.GetConstant());
+        s.SetFloat(p + "linear",      l.GetLinear());
+        s.SetFloat(p + "quadratic",   l.GetQuadratic());
+        s.SetFloat(p + "innerCutoff", l.GetInnerCutoff());
+        s.SetFloat(p + "outerCutoff", l.GetOuterCutoff());
+    }
 }

@@ -34,6 +34,7 @@ public:
     void SetFrontFace(unsigned int mode);
     void SetCullFace(unsigned int mode);
     void SetEnvironmentMap(EnvironmentMap* envMap);
+    void UploadLights(Shader& s, const std::vector<Light>& lights);
 };
 
 

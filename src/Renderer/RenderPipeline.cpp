@@ -29,7 +29,7 @@ void RenderPipeline::Render(
 
     
 
-    bool shadowSupport = context.light.GetType() != LightType::Point;
+    bool shadowSupport = context.lights->at(0).GetType() != LightType::Point;
 
     DrawContext drawContext = context;
     drawContext.shadowEnabled = shadowSupport && IsShadowEnabled();
