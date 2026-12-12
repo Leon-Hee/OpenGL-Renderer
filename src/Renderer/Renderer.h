@@ -7,12 +7,15 @@
 #include "../Scene/Light.h"
 #include <vector>
 #include "DrawContext.h"
+#include "../Graphics/EnvironmentMap.h"
 
 class Renderer
 {
 private:
     void SetRenderType(RenderType type);
+    EnvironmentMap* m_EnvMap = nullptr;
 public:
+    float m_AmbientStrength = 1.0f;
     void Init(); // 初始化Renderer的属性，如深度检测
     void BeginFrame(); // 帧开始
     void Clear(); // 清空缓冲区
@@ -30,6 +33,7 @@ public:
     void SetFaceCulling(bool enabled);
     void SetFrontFace(unsigned int mode);
     void SetCullFace(unsigned int mode);
+    void SetEnvironmentMap(EnvironmentMap* envMap);
 };
 
 

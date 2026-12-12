@@ -13,10 +13,10 @@ SSAOPass::SSAOPass(
     m_ScreenQuad(screenquad),
     m_Shader(shader),
     m_Renderer(renderer),
-    m_Framebuffer(width, height, false),
+    m_Framebuffer(width, height, false, true),
     m_NoiseTexture(0),
     m_BlurShader(blurShader),
-    m_AOFramebuffer(width, height, false)
+    m_AOFramebuffer(width, height, false, false)
 {
     GenerateKernel();
     GenerateNoiseTexture();
@@ -96,14 +96,16 @@ void SSAOPass::Render(
     m_BlurShader.Bind();
     m_BlurShader.SetInt("colorTexture", 0);
     m_BlurShader.SetInt("aoTexture", 1);
+    
 
-    glActiveTexture(0);
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, colorTexture);
-    glActiveTexture(1);
+    glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, m_AOFramebuffer.GetColorAttachment());
 
     m_ScreenQuad.Draw();
 
+    glActiveTexture(GL_TEXTURE0);  
 
     m_Framebuffer.Unbind();
 }
@@ -211,7 +213,7 @@ unsigned int SSAOPass::GetOutputFramebuffer() const
     return m_Framebuffer.GetFramebuffer();
 }
 
-void SSAOPass::Resize(int width, int height)
+void SSAOPass::OnResize(int width, int height)
 {
     m_Framebuffer.Resize(width, height);
     m_AOFramebuffer.Resize(width, height);

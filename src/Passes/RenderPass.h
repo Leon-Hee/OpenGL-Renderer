@@ -1,11 +1,11 @@
 #pragma once
 #include "../Renderer/RenderQueue.h"
 #include "../Core/Camera.h"
-#include "glm/glm.hpp"
 #include "../Renderer/DrawContext.h"
 #include "../Graphics/Framebuffer.h"
 #include "FrameContext.h"
 #include "../Debug/GPUTimer.h"
+#include "../Core/GLInclude.h"
 
 class RenderPass
 {
@@ -15,7 +15,9 @@ private:
     double m_GPUTime = 0.0;
 public:
     virtual ~RenderPass() = default;
-    virtual void Execute(FrameContext& frameContext){};
+    virtual void Execute(FrameContext& frameContext) = 0;
+    virtual void OnResize(int width, int height) {};
+    virtual bool IsPostEffect() const {return false;}
 
     void Run(FrameContext& frameContext) {
         if(!m_Enabled) {

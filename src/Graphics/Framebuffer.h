@@ -1,8 +1,5 @@
 #pragma once
-#include <GLFW/glfw3.h>
-#include <OpenGL/gl3.h>
-#include <OpenGL/gl.h>
-
+#include "../Core/GLInclude.h"
 
 
 class Framebuffer
@@ -16,8 +13,11 @@ private:
     int m_Width;
     int m_Height;
     bool m_HasNormalDepth = true;
+
+    GLint m_ColorInternalFormat = GL_RGBA8;
+    GLenum m_ColorType = GL_UNSIGNED_BYTE;
 public:
-    Framebuffer(int width, int height, bool withNormalDepth = true);
+    Framebuffer(int width, int height, bool withNormalDepth = true, bool hdrColor = false); // 增加HDR
     ~Framebuffer();
 
     void Bind();
@@ -33,5 +33,6 @@ public:
     int GetHeight() const;
     const unsigned int GetFramebuffer() const;
     unsigned int GetDepthAttachment() const;
+    
 };
 

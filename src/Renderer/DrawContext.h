@@ -1,6 +1,6 @@
 #pragma once
 #include "../Scene/Light.h"
-#include "glm/glm.hpp"
+#include "../Core/GLInclude.h"
 
 
 struct DrawContext

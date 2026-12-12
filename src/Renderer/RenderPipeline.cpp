@@ -6,9 +6,9 @@ RenderPipeline::RenderPipeline(
 )
     :
     m_Renderer(renderer),
-    m_Framebuffer(framebufferWidth, framebufferHeight),
-    m_PostProcessFramebufferA(framebufferWidth, framebufferHeight, false),
-    m_PostProcessFramebufferB(framebufferWidth, framebufferHeight, false)
+    m_Framebuffer(framebufferWidth, framebufferHeight, true, true),
+    m_PostProcessFramebufferA(framebufferWidth, framebufferHeight, false, true),
+    m_PostProcessFramebufferB(framebufferWidth, framebufferHeight, false, true)
 {
 
 }
@@ -39,7 +39,8 @@ void RenderPipeline::Render(
     frameContext.camera = &camera;
     frameContext.queue = &queue;
     frameContext.lightSpaceMatrix = &lightSpaceMatrix;
-    frameContext.SceneFramebuffer = &framebuffer;
+    frameContext.SceneFramebuffer = &framebuffer;;
+
 
     m_Renderer.BeginFrame();
 
@@ -91,67 +92,44 @@ void RenderPipeline::Render(
             frameContext.currentFramebuffer = framebuffer.GetFramebuffer();
             bool wroteToScreen = false;
 
+            Framebuffer* pingPong[2] = {
+                &m_PostProcessFramebufferA,
+                &m_PostProcessFramebufferB
+            };
 
             size_t postProcessIndex = 0;
             size_t postProcessCount = 0;
 
-            for (RenderPass* pass : passes)
-            {
-                if (pass->IsEnabled() && dynamic_cast<PostProcessPass*>(pass))
-                {
-                    ++postProcessCount;
+            for(RenderPass* pass : passes) {
+                if(pass->IsEnabled() && pass->IsPostEffect()) {
+                    postProcessCount++;
                 }
             }
-
-            for (RenderPass* pass : passes)
-            {
+            for(RenderPass * pass : passes) {
                 m_Renderer.SetBlend(false);
-                if (dynamic_cast<PostProcessPass*>(pass) && pass->IsEnabled())
-                {
-                    
-                    unsigned int targetFramebuffer;
 
-                    m_Renderer.SetBlend(false);
+                if(pass->IsEnabled() && pass->IsPostEffect()) {
+                        
+                    bool isLast = (postProcessIndex == postProcessCount - 1);
+                    Framebuffer* target = isLast ? nullptr : pingPong[postProcessIndex % 2];
 
-                    if (postProcessIndex == postProcessCount - 1)
-                    {
-                        targetFramebuffer = 0;
-                    }
-                    else if (postProcessIndex % 2 == 0)
-                    {
-                        targetFramebuffer = m_PostProcessFramebufferA.GetFramebuffer();
-                    }
-                    else
-                    {
-                        targetFramebuffer = m_PostProcessFramebufferB.GetFramebuffer();
-                    }
+                    frameContext.targetFramebuffer = target ? target->GetFramebuffer() : 0;
 
-                    frameContext.targetFramebuffer = targetFramebuffer;
-                    
                     pass->Run(frameContext);
-                    
-                    if(targetFramebuffer == 0){
+
+                    if(target) {
+                        frameContext.currentTexture = target->GetColorAttachment();
+                        frameContext.currentFramebuffer = target->GetFramebuffer();
+                    } else {
                         wroteToScreen = true;
                     }
+                    postProcessIndex++;
 
-                    if (targetFramebuffer == m_PostProcessFramebufferA.GetFramebuffer())
-                    {
-                        frameContext.currentTexture = m_PostProcessFramebufferA.GetColorAttachment();
-                        frameContext.currentFramebuffer = m_PostProcessFramebufferA.GetFramebuffer();
-                    }
-                    else if (targetFramebuffer == m_PostProcessFramebufferB.GetFramebuffer())
-                    {
-                        frameContext.currentTexture = m_PostProcessFramebufferB.GetColorAttachment();
-                        frameContext.currentFramebuffer = m_PostProcessFramebufferB.GetFramebuffer();
-                    }
-
-                    ++postProcessIndex;
-                }
-                else
-                {
+                } else {
                     pass->Run(frameContext);
                 }
             }
+            
             if (!wroteToScreen)
             {
                 glBindFramebuffer(GL_READ_FRAMEBUFFER, frameContext.currentFramebuffer);
@@ -178,8 +156,7 @@ void RenderPipeline::Resize(int width, int height)
     m_PostProcessFramebufferB.Resize(width, height);
     for (auto& batch : m_Batches)
         for (RenderPass* pass : batch->GetPasses())
-            if (auto* ssao = dynamic_cast<SSAOPass*>(pass))
-                ssao->Resize(width, height);
+            pass->OnResize(width, height);
 }
 
 RenderBatch& RenderPipeline::AddBatch(const std::string& name, RenderBatchType type)

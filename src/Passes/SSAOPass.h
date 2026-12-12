@@ -7,7 +7,6 @@
 #include "../Renderer/Renderer.h"
 #include "FrameContext.h"
 #include "../Passes/SSAOPass.h"
-#include "glm/glm.hpp"
 #include <vector>
 
 class SSAOPass : public RenderPass
@@ -47,6 +46,6 @@ public:
 
     unsigned int GetOutputTexture();
     unsigned int GetOutputFramebuffer() const;
-    void Resize(int width, int height);
+    void OnResize(int width, int height) override;
     void Execute(FrameContext& frameContext) override;
 };

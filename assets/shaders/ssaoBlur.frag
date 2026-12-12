@@ -5,6 +5,7 @@ in vec2 TexCoords;
 uniform sampler2D colorTexture;
 uniform sampler2D aoTexture;
 
+
 out vec4 FragColor;
 
 void main() {

@@ -1,5 +1,5 @@
 #include "IndexBuffer.h"
-#include "GLFW/glfw3.h"
+
 
 IndexBuffer::IndexBuffer(const unsigned int* data, unsigned int count)
 {

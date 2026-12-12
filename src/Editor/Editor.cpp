@@ -2,6 +2,8 @@
 #include "imgui.h"
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
+#include <algorithm>
+#include <filesystem>
 
 Editor::Editor()
 {
@@ -17,7 +19,7 @@ void Editor::Init(GLFWwindow *window)
     ImGuiIO& io = ImGui::GetIO();
 
     io.Fonts->AddFontFromFileTTF(
-        "/Library/Fonts/Arial Unicode.ttf",
+        "../assets/fonts/NotoSansCJKsc-Regular.ttf",
         18.0f,
         nullptr,
         io.Fonts->GetGlyphRangesChineseFull()
@@ -33,8 +35,17 @@ void Editor::BeginFrame()
     ImGui::NewFrame();
 }
 
-void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime)
+void Editor::Draw(
+    RenderPipeline& renderPipeline, 
+    float deltaTime, Renderer& renderer, 
+    RenderQueue& renderQueue, 
+    TonemapPass& tonemapPass,
+    EnvironmentMap& envMap
+)
 {
+    const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+    const float margin = 20.0f;
+
     // =========================
     // Main Menu Bar
     // =========================
@@ -86,6 +97,8 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime)
     ImGui::EndMainMenuBar();
 
 
+    ImGui::SetNextWindowPos(ImVec2(margin, 50.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(300.0f, 0.0f), ImGuiCond_Always);
     ImGui::Begin("GPU Profiling");
 
 
@@ -128,6 +141,12 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime)
 
     ImGui::End();
 
+    const float settingsWidth = std::min(310.0f, std::max(0.0f, displaySize.x - margin * 2.0f));
+    ImGui::SetNextWindowPos(
+        ImVec2(std::max(margin, displaySize.x - settingsWidth - margin), 50.0f),
+        ImGuiCond_Always
+    );
+    ImGui::SetNextWindowSize(ImVec2(settingsWidth, 0.0f), ImGuiCond_Always);
     ImGui::Begin("Render Settings");
 
     bool shadow = renderPipeline.IsShadowEnabled();
@@ -152,6 +171,50 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime)
     if(ImGui::Checkbox("PostProcess", &postProcess))
     {
         renderPipeline.SetPostProcessEnabled(postProcess);
+    }
+
+    ImGui::End();
+
+    const float generalWidth = std::min(420.0f, std::max(0.0f, displaySize.x - margin * 2.0f));
+    ImGui::SetNextWindowPos(
+        ImVec2(
+            std::max(margin, displaySize.x - generalWidth - margin),
+            std::max(margin, displaySize.y - 360.0f)
+        ),
+        ImGuiCond_Always
+    );
+    ImGui::SetNextWindowSize(ImVec2(generalWidth, 0.0f), ImGuiCond_Always);
+    ImGui::Begin("General Settings");
+    ImGui::SliderFloat("Ambient", &renderer.m_AmbientStrength, 0.0f, 2.0f, "%.3f");
+    float exposure = tonemapPass.GetExposure();
+    if (ImGui::SliderFloat("Exposure", &exposure, 0.1f, 5.0f))
+    {
+        tonemapPass.SetExposure(exposure);
+    }
+
+    const auto& files = envMap.GetFiles();
+    int cur = envMap.GetCurrentIndex();
+    std::string curName = cur >= 0 ? std::filesystem::path(files[cur]).filename().string() : "(none)";
+    if (ImGui::BeginCombo("Skybox", curName.c_str())) {
+        for (int i = 0; i < (int)files.size(); ++i) {
+            bool sel = (i == cur);
+            if (ImGui::Selectable(std::filesystem::path(files[i]).filename().string().c_str(), sel) && !sel)
+                envMap.RequestLoad(files[i]);
+            if (sel) ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Rescan")) envMap.Rescan();
+
+    for (size_t i = 0; i < renderQueue.GetOpaqueItems().size(); ++i)
+    {
+        Material& mat = renderQueue.GetOpaqueItems()[i].m_Mesh->GetMaterial();   // 注意 Material& 的 &
+        ImGui::PushID((int)i);
+        ImGui::Text("Object %zu", i);
+        ImGui::SliderFloat("Metallic",  &mat.m_Metallic,  0.0f, 1.0f);
+        ImGui::SliderFloat("Roughness", &mat.m_Roughness, 0.0f, 1.0f);
+        ImGui::PopID();
     }
 
     ImGui::End();

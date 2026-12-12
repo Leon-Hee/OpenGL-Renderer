@@ -1,11 +1,11 @@
 #pragma once
-#include <OpenGL/gl3.h>
+#include "../Core/GLInclude.h"
 #include "../Passes/ShadowPass.h"
 #include "../Passes/MainPass.h"
 #include "../Passes/PostProcessPass.h"
 #include "RenderQueue.h"
 #include "../Core/Camera.h"
-#include <glm/glm.hpp>
+
 #include "DrawContext.h"
 #include "../Graphics/Framebuffer.h"
 #include "Renderer.h"
@@ -16,6 +16,8 @@
 #include "../Passes/TransparentPass.h"
 #include "../Passes/SSAOPass.h"
 #include "../Debug/GPUTimer.h"
+
+
 
 
 

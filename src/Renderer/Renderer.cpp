@@ -42,6 +42,18 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
     material.SetMat4("u_View", context.view);
     material.SetMat4("u_Projection", context.projection);
     material.SetMat4("u_LightSpaceMatrix", context.lightSpaceMatrix);
+    material.SetVec3("u_CameraPosition", glm::vec3(glm::inverse(context.view)[3]));
+    material.SetFloat("u_AmbientStrength", m_AmbientStrength);
+    material.SetFloat("u_Metallic", material.m_Metallic);
+    material.SetFloat("u_Roughness", material.m_Roughness);
+    material.SetInt("u_HasORMMap", material.HasORMTexture() ? 1 : 0);
+    m_EnvMap->BindIrradiance(5);
+    material.SetInt("u_IrradianceMap", 5);
+    m_EnvMap->BindPrefilter(6);
+    material.SetInt("u_PrefilterMap", 6);
+    material.SetFloat("u_PrefilterMaxMip", (float)(m_EnvMap->GetPrefilterMaxMip() - 1));
+    m_EnvMap->BindBRDFLUT(7);
+    material.SetInt("u_BRDFLUT", 7);
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(
         GL_TEXTURE_2D,
@@ -51,6 +63,15 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
         "u_ShadowMap",
         2
     );
+
+    if (material.HasORMTexture())
+    {
+        material.GetORMTexture()->Bind_2D(4);
+
+        material.SetInt("u_ORMMap", 4);
+    }
+
+
     material.SetInt(
         "u_ShadowEnabled",
         context.shadowEnabled ? 1 : 0
@@ -251,4 +272,9 @@ void Renderer::SetCullFace(unsigned int mode)
 void Renderer::ClearDepth()
 {
     glClear(GL_DEPTH_BUFFER_BIT);
+}
+
+void Renderer::SetEnvironmentMap(EnvironmentMap* envMap)
+{
+    m_EnvMap = envMap;
 }

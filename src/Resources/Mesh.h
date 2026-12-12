@@ -4,6 +4,7 @@
 #include "VertexBuffer.h"
 #include "VertexBufferLayout.h"
 #include "IndexBuffer.h"
+#include "../Core/GLInclude.h"
 
 
 class Mesh // 把“几何数据 + 几何布局 + 材质”组织成一个可以被绘制的 Renderable Object。

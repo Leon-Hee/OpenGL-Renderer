@@ -25,6 +25,7 @@ Application::~Application()
     glfwTerminate();
 }
 
+
 void Application::ProcessCameraInput(Window& window, Camera& camera, float deltaTime)
 {
     float cameraSpeed = 2.5f;
@@ -79,7 +80,7 @@ void Application::ProcessInput(Window& window) {
     }
 
     static bool s_WasTabPressed = false;
-    bool tab = glfwGetKey(window.GetNativeWindow(), GLFW_KEY_TAB) == GLFW_PRESS;
+    bool tab = glfwGetKey(window.GetNativeWindow(), GLFW_KEY_E) == GLFW_PRESS;
     if (tab && !s_WasTabPressed)
     {
         s_UIMode = !s_UIMode;
@@ -190,23 +191,52 @@ void Application::Run()
         "../assets/shaders/ssaoBlur.frag"
     );
 
+    Shader postEffectShader(
+        "../assets/shaders/ScreenQuad.vert",
+        "../assets/shaders/PostEffect.frag"
+    );
+
+    Shader equirectShader(
+        "../assets/shaders/equirect.vert",
+        "../assets/shaders/equirect.frag"
+    );
+
+    Shader skyShader(
+        "../assets/shaders/skyShader.vert",
+        "../assets/shaders/skyShader.frag"
+    );
+
     Texture diffuseTexture_window(
-        "../assets/textures/window.png"
+        "../assets/textures/window.png", true
     );
     Texture normalTexture_window(
         "../assets/textures/window_normal.jpg"
     );
 
     Texture diffuseTexture(
-        "../assets/textures/WallDiffuse.png"
+        "../assets/textures/WallDiffuse.png", true
     );
     Texture normalTexture(
         "../assets/textures/WallNormal.png"
     );
 
-    Texture woodTexture(
-        "../assets/textures/Wood.png"
+    Texture diffuseTexture_steel(
+        "../assets/textures/steel-diffuse.png", true
     );
+
+    Texture normalTexture_steel(
+        "../assets/textures/steel-normal.png"
+    );
+
+    Texture ormTexture_steel(
+        "../assets/textures/steel-orm.png"
+    );
+
+    HDRTexture skyTexture(
+        "../assets/textures/hdr/sky_03.hdr"
+    );
+
+    
 
     Material material(
         shader,
@@ -216,9 +246,12 @@ void Application::Run()
 
     Material floorMaterial(
         shader,
-        woodTexture,
-        normalTexture
+        diffuseTexture_steel,
+        normalTexture_steel,
+        &ormTexture_steel
     );
+
+    
 
     Material windowMaterial(
         shader,
@@ -270,6 +303,7 @@ void Application::Run()
 
         5.0f, 0.0f,  5.0f,  5.0f, 5.0f,  0.0f, 1.0f, 0.0f,  1.0f, 0.0f, 0.0f
     };
+    
 
 
     unsigned int indices[] = {
@@ -281,6 +315,13 @@ void Application::Run()
         0, 2, 1,
         1, 2, 3
     };
+
+    CubeMesh cubeMesh;
+    EnvironmentMap envMap;
+    envMap.Init(cubeMesh, "../assets/textures/hdr");
+    envMap.ApplyPending(framebufferWidth, framebufferHeight);   // 首次同步加载，第一帧就有天空
+    renderer.SetEnvironmentMap(&envMap);
+
     VertexBufferLayout floorLayout;
 
     floorLayout.PushFloat(3);
@@ -323,6 +364,7 @@ void Application::Run()
         sizeof(indices)
     );
 
+
     
 
     renderer.SetClearColor(
@@ -333,8 +375,8 @@ void Application::Run()
     RenderQueue queue;
     
     Light light(
-        LightType::Directional, 
-        glm::vec3(0.0f),
+        LightType::Spot, 
+        glm::vec3(1.0f, 1.0f, 1.0f),
         glm::vec3(-1.0f, -1.0f, -1.0f), 
         glm::vec3(1.0f), 
         1.0f, 
@@ -370,10 +412,11 @@ void Application::Run()
     RenderPipeline renderPipeline(renderer, framebufferWidth, framebufferHeight);
     SetRenderPipeline(&renderPipeline);
 
-    Framebuffer framebuffer(framebufferWidth, framebufferHeight);
-    PostProcessPass postProcessPass(screenQuad, screenShader, renderer);
+    PostProcessPass postProcessPass(screenQuad, postEffectShader, renderer);
+    TonemapPass tonemapPass(screenQuad, screenShader, renderer);
     SSAOPass ssaoPass(screenQuad, ssaoShader, renderer, framebufferWidth, framebufferHeight, blurShader);
     TransparentPass transparentPass(renderer);
+    SkyPass skyPass(&envMap, &skyShader, &cubeMesh);
 
     auto& shadow = renderPipeline.AddBatch("Shadow", RenderBatchType::Shadow);
     auto& scene = renderPipeline.AddBatch("Scene", RenderBatchType::Scene);
@@ -381,14 +424,19 @@ void Application::Run()
 
     shadow.AddPass(shadowPass);
     scene.AddPass(mainPass);
+    scene.AddPass(skyPass);
     scene.AddPass(transparentPass);
     post.AddPass(ssaoPass);
     post.AddPass(postProcessPass);
+    post.AddPass(tonemapPass);
     
  
     while(!window.ShouldClose()) 
     {
         window.PollEvents();
+        int fbW, fbH;
+        window.GetFrameBufferSize(fbW, fbH);
+        envMap.ApplyPending(fbW, fbH);
         ProcessInput(window);
 
         float currentFrame = glfwGetTime();
@@ -477,7 +525,7 @@ void Application::Run()
 
         
 
-        editor.Draw(renderPipeline, deltaTime);
+        editor.Draw(renderPipeline, deltaTime, renderer, queue, tonemapPass, envMap);
 
         editor.EndFrame();
 

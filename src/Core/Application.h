@@ -1,9 +1,5 @@
-
 #include <iostream>
-#include <GLFW/glfw3.h>
-#define GLM_ENABLE_EXPERIMENTAL
-#include <glm/gtx/string_cast.hpp>
-
+#include "GLInclude.h"
 #include "Window.h"
 #include "../Renderer/Renderer.h"
 #include "../Resources/VertexBuffer.h"
@@ -27,6 +23,11 @@
 #include "../Renderer/RenderBatchType.h"
 #include "../Renderer/RenderBatch.h"
 #include "../Passes/SSAOPass.h"
+#include "../Passes/TonemapPass.h"
+#include "../Graphics/HDRTexture.h"
+#include "../Resources/CubeMesh.h"
+#include "../Graphics/EnvironmentMap.h"
+#include "../Passes/SkyPass.h"
 
 
 
@@ -36,6 +37,7 @@ private:
     static RenderPipeline* s_RenderPipeline;
     static Camera* s_Camera;
     static bool s_UIMode;
+    
 public:
     Application();
     ~Application();

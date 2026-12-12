@@ -1,9 +1,9 @@
 #include "Texture.h"
+#include <iostream>
 #define STB_IMAGE_IMPLEMENTATION
 #include "../../third_party/stb/stb_image.h"
-#include <iostream>
 
-Texture::Texture(const std::string& path)
+Texture::Texture(const std::string& path, bool srgb)
 {
     stbi_set_flip_vertically_on_load(true);
     int width, height, channels;
@@ -25,23 +25,27 @@ Texture::Texture(const std::string& path)
     width        → width
     height       → height
     border       → 0
-    format       → CPU 数据格式
+    format       → CPU 输入数据格式
     type         → GL_UNSIGNED_BYTE
     data         → data
     */
     GLenum format;
+    GLint internalFormat;
     
     if(channels == 3) {
         format = GL_RGB;
+        internalFormat = srgb ? GL_SRGB8 : GL_RGB8;
     } else if (channels == 4) {
         format = GL_RGBA;
+        internalFormat = srgb ? GL_SRGB8_ALPHA8 : GL_RGBA8;
     } else {
         std::cout << "Unsupported texture format" << std::endl;
         stbi_image_free(data);
         return;
     }
 
-    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // 设置数据对齐
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
     
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -59,7 +63,7 @@ Texture::~Texture()
 }
 void Texture::Bind_2D(unsigned int slot) const
 {
-    glActiveTexture(GL_TEXTURE0+ slot);
+    glActiveTexture(GL_TEXTURE0 + slot);
     glBindTexture(GL_TEXTURE_2D, m_RendererID);
 }
     
@@ -67,3 +71,9 @@ void Texture::Unbind_2D() const
 {
     glBindTexture(GL_TEXTURE_2D, 0);
 }
+
+unsigned int Texture::GetID() const
+{
+    return m_RendererID;
+}
+

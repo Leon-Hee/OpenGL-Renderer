@@ -1,11 +1,18 @@
 #include "Material.h"
 
-Material::Material(Shader& shader, Texture& diffuseTexture, Texture& NormalTexture)
+Material::Material(
+    Shader& shader, 
+    Texture& diffuseTexture, 
+    Texture& NormalTexture, 
+    Texture* ormTexture
+)   :
+    m_Shader(&shader),
+    m_DiffuseTexture(&diffuseTexture),
+    m_NormalTexture(&NormalTexture),
+    m_RenderType(RenderType::Opaque),
+    m_ORMTexture(ormTexture)
 {
-    m_Shader = &shader;
-    m_DiffuseTexture = &diffuseTexture;
-    m_NormalTexture = &NormalTexture;
-    m_RenderType = RenderType::Opaque;
+
 }
 
 void Material::Bind() const // 把这个 Material 所需要的渲染资源全部绑定到 OpenGL 当前状态。
@@ -17,6 +24,8 @@ void Material::Bind() const // 把这个 Material 所需要的渲染资源全部
 
     m_Shader -> SetInt("u_DiffuseTexture", 0);
     m_Shader -> SetInt("u_NormalTexture", 1);
+
+    
 }
 
 void Material::SetFloat(const std::string& name, float value)
@@ -82,4 +91,18 @@ void Material::SetDiffuseTexture(Texture& diffuseTexture)
 void Material::SetNormalTexture(Texture& normalTexture)
 {
     m_NormalTexture = &normalTexture;
+}
+
+void Material::SetORMTexture(Texture& ormTexture) {
+    m_ORMTexture = &ormTexture;
+}
+
+bool Material::HasORMTexture() const
+{
+    return m_ORMTexture != nullptr;
+}
+
+Texture* Material::GetORMTexture() const
+{
+    return m_ORMTexture;
 }
