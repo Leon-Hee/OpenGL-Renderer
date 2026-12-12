@@ -132,6 +132,8 @@ add_executable(
     # Editor
     src/Editor/Editor.cpp
     src/Resources/ShaderLibrary.h
+    third_party/tinyobjloader.h
+    src/Resources/Model.cpp
     
     
     

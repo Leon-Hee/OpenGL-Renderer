@@ -369,6 +369,12 @@ void Application::Run()
         sizeof(indices)
     );
 
+    Texture whiteTex("../assets/textures/white.png", true);
+    Texture flatNormalTex("../assets/textures/flat_normal.png");
+    Model testModel("../assets/model/realistic-human-obj/realistic-human.obj", shaderLib.Get(0), whiteTex, flatNormalTex);
+    Transform testT(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec3(1.0f));
+    
+
 
     
 
@@ -517,7 +523,10 @@ void Application::Run()
 
         queue.Submit(mesh, transform2);
         queue.Submit(mesh_2, transform);
-        queue.Submit(floorMesh, floorTransform);       
+        queue.Submit(floorMesh, floorTransform);      
+        if (testModel.IsValid()) {
+            testModel.Submit(queue, testT);
+        } 
      
 
         editor.BeginFrame(); 

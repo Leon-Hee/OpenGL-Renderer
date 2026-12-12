@@ -1,0 +1,37 @@
+#pragma once
+#include <string>
+#include <vector>
+#include <memory>
+#include "Mesh.h"
+#include "Material.h"
+#include "Texture.h"
+#include "Shader.h"
+#include "../Renderer/RenderQueue.h"
+#include "../Scene/Transform.h"
+
+class Model {
+public:
+    Model(const std::string& objPath, Shader& shader, Texture& white, Texture& flatNormal);
+
+    void SetShader(Shader& s) 
+    { 
+        if (m_Material) m_Material->SetShader(s);
+     }
+    void Submit(RenderQueue& q, Transform& t) const {
+        for (auto& m : m_Meshes) q.Submit(*m, t);
+    }
+    const std::string& GetName() const 
+    { 
+        return m_Name; 
+    }
+    bool IsValid() const 
+    { 
+        return !m_Meshes.empty(); 
+    }
+
+private:
+    std::string m_Name;
+    std::unique_ptr<Texture>  m_Diffuse;    // 模型自带的漫反射贴图（可能为空）
+    std::unique_ptr<Material> m_Material;
+    std::vector<std::unique_ptr<Mesh>> m_Meshes;
+};

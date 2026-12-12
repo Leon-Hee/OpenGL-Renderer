@@ -97,8 +97,8 @@ void Editor::Draw(
     ImGui::EndMainMenuBar();
 
 
-    ImGui::SetNextWindowPos(ImVec2(margin, 50.0f), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(300.0f, 0.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowPos(ImVec2(margin, 50.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(300.0f, 0.0f), ImGuiCond_FirstUseEver);
     ImGui::Begin("GPU Profiling");
 
 
@@ -144,9 +144,9 @@ void Editor::Draw(
     const float settingsWidth = std::min(310.0f, std::max(0.0f, displaySize.x - margin * 2.0f));
     ImGui::SetNextWindowPos(
         ImVec2(std::max(margin, displaySize.x - settingsWidth - margin), 50.0f),
-        ImGuiCond_Always
+        ImGuiCond_FirstUseEver
     );
-    ImGui::SetNextWindowSize(ImVec2(settingsWidth, 0.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(settingsWidth, 0.0f), ImGuiCond_FirstUseEver);
     ImGui::Begin("Render Settings");
 
     bool shadow = renderPipeline.IsShadowEnabled();
@@ -181,9 +181,9 @@ void Editor::Draw(
             std::max(margin, displaySize.x - generalWidth - margin),
             std::max(margin, displaySize.y - 360.0f)
         ),
-        ImGuiCond_Always
+        ImGuiCond_FirstUseEver
     );
-    ImGui::SetNextWindowSize(ImVec2(generalWidth, 0.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(generalWidth, 0.0f), ImGuiCond_FirstUseEver);
     ImGui::Begin("General Settings");
     ImGui::SliderFloat("Ambient", &renderer.m_AmbientStrength, 0.0f, 2.0f, "%.3f");
     float exposure = tonemapPass.GetExposure();
