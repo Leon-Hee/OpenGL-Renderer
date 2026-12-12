@@ -102,11 +102,14 @@ add_executable(
     src/Resources/Texture.cpp
     src/Resources/Material.cpp
     src/Resources/Mesh.cpp
+    src/Resources/CubeMesh.cpp
 
     # Graphics
     src/Graphics/Framebuffer.cpp
     src/Graphics/ScreenQuad.cpp
     src/Graphics/ShadowMap.cpp
+    src/Graphics/EnvironmentMap.cpp
+    src/Graphics/HDRTexture.cpp
 
     # Passes
     src/Passes/MainPass.cpp
@@ -115,6 +118,7 @@ add_executable(
     src/Passes/TransparentPass.cpp
     src/Passes/SSAOPass.cpp
     src/Passes/TonemapPass.cpp
+    src/Passes/SkyPass.cpp
 
     # Scene
     src/Scene/Scene.cpp
@@ -127,10 +131,10 @@ add_executable(
 
     # Editor
     src/Editor/Editor.cpp
-    src/Graphics/HDRTexture.cpp
-    src/Resources/CubeMesh.cpp
-    src/Graphics/EnvironmentMap.cpp
-    src/Passes/SkyPass.cpp
+    
+    
+    
+    
 )
 
 # Windows 才需要编译 glad 的源文件
