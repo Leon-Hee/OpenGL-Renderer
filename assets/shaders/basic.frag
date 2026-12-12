@@ -24,6 +24,7 @@ uniform float u_Roughness = 0.4;
 uniform float u_Metallic = 0.0; // 金属度，描述有多像金属。0.0非金属，0.5混合，1.0金属。主要选择材质反射行为。
 uniform float u_AmbientStrength;
 uniform int u_HasORMMap;
+uniform float u_PrefilterMaxMip;
 
 
 uniform bool u_ShadowEnabled;
@@ -33,6 +34,8 @@ uniform sampler2D u_NormalTexture;
 uniform sampler2D u_ShadowMap;
 uniform sampler2D u_ORMMap;
 uniform samplerCube u_IrradianceMap;
+uniform samplerCube u_PrefilterMap;
+
 
 
 const float PI = 3.14159265359;
@@ -339,7 +342,6 @@ void main()
 
     // 输出最终颜色。
     FragColor = vec4(OutColor, albedo.a);
-    
 
     FragNormal = vec4(worldNormal, 1.0);
     

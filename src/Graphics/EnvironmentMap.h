@@ -18,6 +18,10 @@ private:
     unsigned int m_IrradianceMap = 0;
     std::unique_ptr<Shader> m_IrradianceShader;
 
+    unsigned int m_PrefilterMap = 0; // 存储最终生成的 Specular Prefilter Cubemap 的 OpenGL Texture ID
+    unsigned int m_PrefilterMaxMip = 5; // 记录预过滤贴图的 mip 层级数量
+    std::unique_ptr<Shader> m_PrefilterShader; // 执行 GGX Importance Sampling 的 Shader
+
 public:
     EnvironmentMap() = default;
     ~EnvironmentMap();
@@ -33,5 +37,8 @@ public:
     void BuildIrradiance(const CubeMesh& cubeMesh, unsigned int size = 32);
     void BindIrradiance(unsigned int unit) const;
 
+    void BuildPrefilter(const CubeMesh& cubeMesh, unsigned int size = 128, unsigned int maxMipLevels = 5);
+    void BindPrefilter(unsigned int unit) const;
+    unsigned int GetPrefilterMaxMip() const {return m_PrefilterMaxMip;}
 
 };

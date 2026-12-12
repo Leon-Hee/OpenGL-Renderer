@@ -49,6 +49,9 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
     material.SetInt("u_HasORMMap", material.HasORMTexture() ? 1 : 0);
     m_EnvMap->BindIrradiance(5);
     material.SetInt("u_IrradianceMap", 5);
+    m_EnvMap->BindPrefilter(6);
+    material.SetInt("u_PrefilterMap", 6);
+    material.SetFloat("u_PrefilterMaxMip", (float)(m_EnvMap->GetPrefilterMaxMip() - 1));
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(
         GL_TEXTURE_2D,

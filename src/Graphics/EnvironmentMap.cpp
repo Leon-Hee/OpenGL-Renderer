@@ -50,7 +50,7 @@ void EnvironmentMap::BuildFromEquirect(
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     // 2. 捕获用 FBO + 深度 RBO
@@ -86,6 +86,9 @@ void EnvironmentMap::BuildFromEquirect(
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         cube.Draw();
     }
+
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_EnvCubemap);
+    glGenerateMipmap(GL_TEXTURE_CUBE_MAP);
 
     // 4. 恢复状态
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -187,4 +190,87 @@ void EnvironmentMap::BindIrradiance(unsigned int unit) const
 {
     glActiveTexture(GL_TEXTURE0 + unit);
     glBindTexture(GL_TEXTURE_CUBE_MAP, m_IrradianceMap);
+}
+
+void EnvironmentMap::BuildPrefilter(const CubeMesh& cubeMesh, unsigned int size, unsigned int maxMipLevels)
+{
+    m_PrefilterMaxMip = maxMipLevels;
+    m_PrefilterShader = std::make_unique<Shader>(
+        "../assets/shaders/equirect.vert",
+        "../assets/shaders/prefilter.frag");   // 按你 Shader 构造函数的写法
+
+    // 目标 cubemap：128x128，RGB16F，带 mipmap
+    glGenTextures(1, &m_PrefilterMap);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_PrefilterMap);
+    for (unsigned int i = 0; i < 6; ++i) {
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB16F, size, size, 0, GL_RGB, GL_FLOAT, nullptr);
+    }
+        
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    // 必须先分配好 mip 内存，后面才能往各级里渲染
+    glGenerateMipmap(GL_TEXTURE_CUBE_MAP);
+
+    // 保存状态，建临时 FBO
+    GLint prevFBO = 0, prevViewPort[4];
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFBO);
+    glGetIntegerv(GL_VIEWPORT, prevViewPort);
+    GLboolean cullWasOn = glIsEnabled(GL_CULL_FACE);
+
+    GLuint fbo, rbo;
+    glGenFramebuffers(1, &fbo);
+    glGenRenderbuffers(1, &rbo);
+
+    // 着色器公共 uniform
+    m_PrefilterShader->Bind();
+    m_PrefilterShader->SetInt("u_EnvMap", 0);
+    m_PrefilterShader->SetFloat("u_Resolution", 512.0f);   // 源 cubemap 的分辨率
+    m_PrefilterShader->SetMat4("u_Projection", s_CaptureProjection);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_EnvCubemap);
+    glDisable(GL_CULL_FACE);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+
+    // 逐级 mip：分辨率每级减半，粗糙度逐级增大
+    for (unsigned int mip = 0; mip < maxMipLevels; mip++)
+    {
+        unsigned int mipSize = static_cast<unsigned int>(size * std::pow(0.5, mip));
+
+        // 深度缓冲跟着 mip 尺寸重建
+        glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, mipSize, mipSize);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+                                  GL_RENDERBUFFER, rbo);
+        glViewport(0, 0, mipSize, mipSize);
+
+        float roughness = (float)mip / (float)(maxMipLevels - 1);
+        m_PrefilterShader->SetFloat("u_Roughness", roughness);
+
+        for (unsigned int i = 0; i < 6; ++i)
+        {
+            m_PrefilterShader->SetMat4("u_View", s_CaptureViews[i]);
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                   GL_TEXTURE_CUBE_MAP_POSITIVE_X + i,
+                                   m_PrefilterMap, mip);   // 最后一个参数是 mip 级
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            cubeMesh.Draw();
+        }
+    }
+
+    // 恢复状态并释放临时对象
+    glBindFramebuffer(GL_FRAMEBUFFER, prevFBO);
+    glViewport(prevViewPort[0], prevViewPort[1], prevViewPort[2], prevViewPort[3]);
+    if (cullWasOn) glEnable(GL_CULL_FACE);
+    glDeleteRenderbuffers(1, &rbo);
+    glDeleteFramebuffers(1, &fbo);
+}
+
+void EnvironmentMap::BindPrefilter(unsigned int unit) const
+{
+    glActiveTexture(GL_TEXTURE0 + unit);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_PrefilterMap);
 }
