@@ -28,6 +28,7 @@
 #include "../Resources/CubeMesh.h"
 #include "../Graphics/EnvironmentMap.h"
 #include "../Passes/SkyPass.h"
+#include "../Resources/ShaderLibrary.h"
 
 
 

@@ -131,6 +131,7 @@ add_executable(
 
     # Editor
     src/Editor/Editor.cpp
+    src/Resources/ShaderLibrary.h
     
     
     

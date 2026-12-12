@@ -76,7 +76,7 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
         "u_ShadowEnabled",
         context.shadowEnabled ? 1 : 0
     );
-    UploadLights(*material.GetShader(), *context.lights);
+    UploadLights(material.GetShader(), *context.lights);
     renderItem.m_Mesh->Draw();
 }
 

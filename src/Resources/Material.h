@@ -36,7 +36,9 @@ public:
     void SetORMTexture(Texture& ormTexture);
     bool HasORMTexture() const;
     Texture* GetORMTexture() const;
-    Shader* GetShader() const;
+    Shader& GetShader() const;
+    void SetShader(Shader& s) { m_Shader = &s; }
+
 
 };
 

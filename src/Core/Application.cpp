@@ -166,6 +166,11 @@ void Application::Run()
         &camera
     );
 
+    ShaderLibrary shaderLib;
+    shaderLib.Add("PBR + IBL", "../assets/shaders/basic.vert", "../assets/shaders/basic.frag");
+    shaderLib.Add("Unlit",     "../assets/shaders/basic.vert", "../assets/shaders/test/test_01.frag");
+    shaderLib.Add("Normals",   "../assets/shaders/basic.vert", "../assets/shaders/test/test_02.frag");
+
     Shader shader(
         "../assets/shaders/basic.vert",
         "../assets/shaders/basic.frag"
@@ -239,7 +244,7 @@ void Application::Run()
     
 
     Material material(
-        shader,
+        shaderLib.Get(0),
         diffuseTexture,
         normalTexture
     );
