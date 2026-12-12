@@ -319,6 +319,7 @@ void Application::Run()
     envMap.BuildFromEquirect(skyTexture.GetID(), equirectShader, cubeMesh, framebufferWidth, framebufferHeight);
     envMap.BuildIrradiance(cubeMesh, 32);
     envMap.BuildPrefilter(cubeMesh, 256, 8);
+    envMap.BuildBRDFLUT();
     renderer.SetEnvironmentMap(&envMap);
 
     VertexBufferLayout floorLayout;

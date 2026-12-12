@@ -52,6 +52,8 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
     m_EnvMap->BindPrefilter(6);
     material.SetInt("u_PrefilterMap", 6);
     material.SetFloat("u_PrefilterMaxMip", (float)(m_EnvMap->GetPrefilterMaxMip() - 1));
+    m_EnvMap->BindBRDFLUT(7);
+    material.SetInt("u_BRDFLUT", 7);
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(
         GL_TEXTURE_2D,

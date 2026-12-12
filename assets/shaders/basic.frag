@@ -35,7 +35,7 @@ uniform sampler2D u_ShadowMap;
 uniform sampler2D u_ORMMap;
 uniform samplerCube u_IrradianceMap;
 uniform samplerCube u_PrefilterMap;
-
+uniform sampler2D u_BRDFLUT;
 
 
 const float PI = 3.14159265359;
@@ -333,15 +333,35 @@ void main()
 
 
     // 环境光，加上粗糙度并采用光照贴图
-    vec3 Fa_rough = FresnelSchlickRoughness(max(dot(N, V), 0.0), F0, roughness);
-    vec3 kD_rough = (vec3(1.0) - Fa_rough) * (1.0 - metallic);
+    //vec3 Fa_rough = FresnelSchlickRoughness(max(dot(N, V), 0.0), F0, roughness);
+    //vec3 kD_rough = (vec3(1.0) - Fa_rough) * (1.0 - metallic);
+    //vec3 irradiance = texture(u_IrradianceMap, N).rgb;
+    //vec3 ambient_rough = kD_rough * albedo.rgb * u_AmbientStrength * irradiance;
+
+
+    // ---- IBL 环境光 = 漫反射 + 镜面 ----
+    vec3 Fa_rough = FresnelSchlickRoughness(NdotV, F0, roughness);
+    vec3 kS_ibl   = Fa_rough;
+    vec3 kD_ibl   = (vec3(1.0) - kS_ibl) * (1.0 - metallic);
+
+    // 漫反射：辐照度
     vec3 irradiance = texture(u_IrradianceMap, N).rgb;
-    vec3 ambient_rough = kD_rough * albedo.rgb * u_AmbientStrength * irradiance;
+    vec3 diffuseIBL = kD_ibl * irradiance * albedo.rgb;
+
+    // 镜面：预过滤颜色 * (F * A + B)
+    vec3 Rv = reflect(-V, N);
+    vec3 prefilteredColor = textureLod(u_PrefilterMap, Rv, roughness * u_PrefilterMaxMip).rgb;
+    vec2 brdf = texture(u_BRDFLUT, vec2(NdotV, roughness)).rg;
+    vec3 specularIBL = prefilteredColor * (kS_ibl * brdf.x + brdf.y);
+
+    vec3 ambient_rough = (diffuseIBL + specularIBL) * u_AmbientStrength;
 
     vec3 OutColor = ambient_rough + Lo;
 
     // 输出最终颜色。
     FragColor = vec4(OutColor, albedo.a);
+
+
 
     FragNormal = vec4(worldNormal, 1.0);
     

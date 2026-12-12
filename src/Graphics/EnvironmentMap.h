@@ -22,6 +22,9 @@ private:
     unsigned int m_PrefilterMaxMip = 5; // 记录预过滤贴图的 mip 层级数量
     std::unique_ptr<Shader> m_PrefilterShader; // 执行 GGX Importance Sampling 的 Shader
 
+    unsigned int m_BRDFLUT = 0;
+    std::unique_ptr<Shader> m_BRDFShader;
+
 public:
     EnvironmentMap() = default;
     ~EnvironmentMap();
@@ -40,5 +43,8 @@ public:
     void BuildPrefilter(const CubeMesh& cubeMesh, unsigned int size = 128, unsigned int maxMipLevels = 5);
     void BindPrefilter(unsigned int unit) const;
     unsigned int GetPrefilterMaxMip() const {return m_PrefilterMaxMip;}
+
+    void BuildBRDFLUT(unsigned int size = 512);
+    void BindBRDFLUT(unsigned int unit) const;
 
 };

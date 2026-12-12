@@ -243,19 +243,17 @@ void EnvironmentMap::BuildPrefilter(const CubeMesh& cubeMesh, unsigned int size,
         // 深度缓冲跟着 mip 尺寸重建
         glBindRenderbuffer(GL_RENDERBUFFER, rbo);
         glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, mipSize, mipSize);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
-                                  GL_RENDERBUFFER, rbo);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
         glViewport(0, 0, mipSize, mipSize);
 
+        // 把 Mip Level 映射到 Roughness
         float roughness = (float)mip / (float)(maxMipLevels - 1);
         m_PrefilterShader->SetFloat("u_Roughness", roughness);
 
         for (unsigned int i = 0; i < 6; ++i)
         {
             m_PrefilterShader->SetMat4("u_View", s_CaptureViews[i]);
-            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-                                   GL_TEXTURE_CUBE_MAP_POSITIVE_X + i,
-                                   m_PrefilterMap, mip);   // 最后一个参数是 mip 级
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, m_PrefilterMap, mip);   // 最后一个参数是 mip 级
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
             cubeMesh.Draw();
         }
@@ -273,4 +271,82 @@ void EnvironmentMap::BindPrefilter(unsigned int unit) const
 {
     glActiveTexture(GL_TEXTURE0 + unit);
     glBindTexture(GL_TEXTURE_CUBE_MAP, m_PrefilterMap);
+}
+
+
+// 解决观察方向、表面粗糙度和 Fresnel 效应，应该如何影响镜面反射的能量
+// 最终IBL光照公式：LoIBL = Ldiffuse + Lspecular
+// Ldiffuse = kD * E(N) * albedo
+// Lspecular = Lprefiltered(R, r) * (F0A + B)
+// 符号	                含义
+// E(N)	        生成的 Irradiance Map
+// Lprefiltered	生成的 Prefilter Map
+// R	        反射方向
+// r	        Roughness
+// F0	        正视角下的基础反射率
+// A、B	        生成的 BRDF LUT
+// A、B 只依赖：
+// 1、N·V，法线观察方向夹角
+// 2、Roughness，粗糙度
+// BRDF LUT ：即提前计算所有可能组合，把结果存到一张二维纹理中
+void EnvironmentMap::BuildBRDFLUT(unsigned int size)
+{
+    m_BRDFShader = std::make_unique<Shader>(
+        "../assets/shaders/brdf.vert",
+        "../assets/shaders/brdf.frag");   // 按你 Shader 构造函数的写法
+
+    // 目标 2D 贴图：RG16F
+    glGenTextures(1, &m_BRDFLUT);
+    glBindTexture(GL_TEXTURE_2D, m_BRDFLUT);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16F, size, size, 0, GL_RG, GL_FLOAT, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    // 保存状态
+    GLint prevFBO = 0, prevVP[4];
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFBO);
+    glGetIntegerv(GL_VIEWPORT, prevVP);
+    GLboolean cullWasOn  = glIsEnabled(GL_CULL_FACE);
+    GLboolean depthWasOn = glIsEnabled(GL_DEPTH_TEST);
+
+    // 临时 FBO，颜色附件就是 LUT
+    GLuint fbo;
+    glGenFramebuffers(1, &fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                           GL_TEXTURE_2D, m_BRDFLUT, 0);
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+        std::cerr << "BRDF LUT framebuffer not complete\n";
+
+    glViewport(0, 0, size, size);
+    glDisable(GL_CULL_FACE);
+    glDisable(GL_DEPTH_TEST);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    // 画一个全屏三角形（core profile 必须绑一个 VAO，哪怕是空的）
+    m_BRDFShader->Bind();
+    GLuint vao;
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBindVertexArray(0);
+    glDeleteVertexArrays(1, &vao);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, prevFBO);
+    glViewport(prevVP[0], prevVP[1], prevVP[2], prevVP[3]);
+    if (cullWasOn) {
+        glEnable(GL_CULL_FACE);
+    }
+    if (depthWasOn) {
+        glEnable(GL_DEPTH_TEST);
+    }
+    glDeleteFramebuffers(1, &fbo);
+}
+
+void EnvironmentMap::BindBRDFLUT(unsigned int unit) const
+{
+    glActiveTexture(GL_TEXTURE0 + unit);
+    glBindTexture(GL_TEXTURE_2D, m_BRDFLUT);
 }
