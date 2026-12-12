@@ -218,10 +218,14 @@ void main()
         float NdotL = max(dot(N, lightDirection), 0.0);
         float bias = max(0.0006 * (1.0 - NdotL), 0.0002);
 
-        if (currentDepth > shadowDepth + bias)
-        {
-            shadow = 1.0;
-        }
+        vec2 texelSize = 1.0 / vec2(textureSize(u_ShadowMap, 0));
+        for (int x = -1; x <= 1; ++x)
+            for (int y = -1; y <= 1; ++y)
+            {
+                float d = texture(u_ShadowMap, shadowCoords.xy + vec2(x, y) * texelSize).r;
+                shadow += (currentDepth > d + bias) ? 1.0 : 0.0;
+            }
+        shadow /= 9.0;
     }
 
 

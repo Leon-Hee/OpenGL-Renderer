@@ -1,5 +1,7 @@
 #include "EnvironmentMap.h"
 #include <iostream>
+#include <filesystem>
+#include <algorithm>
 
 // FOV，宽高比，近平面，远平面
 const glm::mat4 EnvironmentMap::s_CaptureProjection = glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f);
@@ -16,17 +18,9 @@ const std::array<glm::mat4, 6> EnvironmentMap::s_CaptureViews = {
 
 EnvironmentMap::~EnvironmentMap()
 {
-    if (m_EnvCubemap) 
-    {
-        glDeleteTextures(1, &m_EnvCubemap);
-    }
-    if (m_CaptureFBO) 
-    {
-        glDeleteFramebuffers(1, &m_CaptureFBO);
-    }
-    if (m_CaptureRBO) 
-    {
-        glDeleteRenderbuffers(1, &m_CaptureRBO);
+    ReleaseTextures();
+    if (m_BRDFLUT) {
+        glDeleteTextures(1, &m_BRDFLUT);
     }
 }
 
@@ -227,7 +221,7 @@ void EnvironmentMap::BuildPrefilter(const CubeMesh& cubeMesh, unsigned int size,
     // 着色器公共 uniform
     m_PrefilterShader->Bind();
     m_PrefilterShader->SetInt("u_EnvMap", 0);
-    m_PrefilterShader->SetFloat("u_Resolution", 512.0f);   // 源 cubemap 的分辨率
+    m_PrefilterShader->SetFloat("u_Resolution", (float)m_Size);   // 源 cubemap 的分辨率
     m_PrefilterShader->SetMat4("u_Projection", s_CaptureProjection);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_CUBE_MAP, m_EnvCubemap);
@@ -349,4 +343,78 @@ void EnvironmentMap::BindBRDFLUT(unsigned int unit) const
 {
     glActiveTexture(GL_TEXTURE0 + unit);
     glBindTexture(GL_TEXTURE_2D, m_BRDFLUT);
+}
+
+void EnvironmentMap::ReleaseTextures()
+{
+    if (m_EnvCubemap)    
+    { 
+        glDeleteTextures(1, &m_EnvCubemap);    
+        m_EnvCubemap = 0; 
+    }
+    if (m_IrradianceMap) 
+    { 
+        glDeleteTextures(1, &m_IrradianceMap); 
+        m_IrradianceMap = 0; 
+    }
+    if (m_PrefilterMap)  
+    { 
+        glDeleteTextures(1, &m_PrefilterMap);  
+        m_PrefilterMap = 0; 
+    }
+    if (m_CaptureFBO)    
+    { 
+        glDeleteFramebuffers(1, &m_CaptureFBO);  
+        m_CaptureFBO = 0; 
+    }
+    if (m_CaptureRBO)    
+    { 
+        glDeleteRenderbuffers(1, &m_CaptureRBO); 
+        m_CaptureRBO = 0; 
+    }
+    // 不删 m_BRDFLUT：与环境无关，可复用
+}
+
+
+void EnvironmentMap::Init(const CubeMesh& cube, const std::string& hdrDir)
+{
+    m_Cube = &cube;
+    m_HDRDir = hdrDir;
+    m_EquirectShader = std::make_unique<Shader>(
+        "../assets/shaders/equirect.vert", "../assets/shaders/equirect.frag");
+    BuildBRDFLUT();          // 与环境无关，只算一次
+    Rescan();
+    if (!m_Files.empty()) RequestLoad(m_Files[0]);
+}
+
+void EnvironmentMap::Rescan()
+{
+    m_Files.clear();
+    std::error_code ec;      // 目录不存在时不抛异常
+    for (auto& e : std::filesystem::directory_iterator(m_HDRDir, ec))
+        if (e.path().extension() == ".hdr") m_Files.push_back(e.path().string());
+    std::sort(m_Files.begin(), m_Files.end());
+}
+
+void EnvironmentMap::RequestLoad(const std::string& path) { m_Pending = path; }
+
+bool EnvironmentMap::ApplyPending(int fbW, int fbH)
+{
+    if (m_Pending.empty()) return false;
+    std::string path = std::move(m_Pending);
+    m_Pending.clear();
+
+    // 先读后换：读失败时旧环境原样保留
+    auto hdr = std::make_unique<HDRTexture>(path);
+    if (hdr->GetID() == 0) return false;
+
+    ReleaseTextures();
+    BuildFromEquirect(hdr->GetID(), *m_EquirectShader, *m_Cube, fbW, fbH);
+    BuildIrradiance(*m_Cube, 32);
+    BuildPrefilter(*m_Cube, 256, 8);
+    m_Source = std::move(hdr);   // 旧 HDR 在这里析构，不泄漏
+
+    auto it = std::find(m_Files.begin(), m_Files.end(), path);
+    m_Current = (it == m_Files.end()) ? -1 : int(it - m_Files.begin());
+    return true;
 }

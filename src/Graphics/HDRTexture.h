@@ -9,6 +9,8 @@ class HDRTexture
 private:
     unsigned int m_RendererID = 0;
 public:
+    HDRTexture(const HDRTexture&) = delete;
+    HDRTexture& operator=(const HDRTexture&) = delete;
     HDRTexture(const std::string& path);
     ~HDRTexture();
 

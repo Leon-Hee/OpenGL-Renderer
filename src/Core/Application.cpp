@@ -25,6 +25,7 @@ Application::~Application()
     glfwTerminate();
 }
 
+
 void Application::ProcessCameraInput(Window& window, Camera& camera, float deltaTime)
 {
     float cameraSpeed = 2.5f;
@@ -232,8 +233,9 @@ void Application::Run()
     );
 
     HDRTexture skyTexture(
-        "../assets/textures/sky.hdr"
+        "../assets/textures/hdr/sky_03.hdr"
     );
+
     
 
     Material material(
@@ -316,10 +318,8 @@ void Application::Run()
 
     CubeMesh cubeMesh;
     EnvironmentMap envMap;
-    envMap.BuildFromEquirect(skyTexture.GetID(), equirectShader, cubeMesh, framebufferWidth, framebufferHeight);
-    envMap.BuildIrradiance(cubeMesh, 32);
-    envMap.BuildPrefilter(cubeMesh, 256, 8);
-    envMap.BuildBRDFLUT();
+    envMap.Init(cubeMesh, "../assets/textures/hdr");
+    envMap.ApplyPending(framebufferWidth, framebufferHeight);   // 首次同步加载，第一帧就有天空
     renderer.SetEnvironmentMap(&envMap);
 
     VertexBufferLayout floorLayout;
@@ -434,6 +434,9 @@ void Application::Run()
     while(!window.ShouldClose()) 
     {
         window.PollEvents();
+        int fbW, fbH;
+        window.GetFrameBufferSize(fbW, fbH);
+        envMap.ApplyPending(fbW, fbH);
         ProcessInput(window);
 
         float currentFrame = glfwGetTime();
@@ -522,7 +525,7 @@ void Application::Run()
 
         
 
-        editor.Draw(renderPipeline, deltaTime, renderer, queue);
+        editor.Draw(renderPipeline, deltaTime, renderer, queue, tonemapPass, envMap);
 
         editor.EndFrame();
 

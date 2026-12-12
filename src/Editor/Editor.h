@@ -3,6 +3,8 @@
 #include "../Renderer/RenderPipeline.h"
 #include "../Renderer/Renderer.h"
 #include "../Renderer/RenderQueue.h"
+#include "../Passes/TonemapPass.h"
+#include "../Graphics/EnvironmentMap.h"
 
 class Editor
 {
@@ -14,7 +16,14 @@ public:
 
     void Init(GLFWwindow *window);
     void BeginFrame();
-    void Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& renderer, RenderQueue& renderQueue);
+    void Draw(
+        RenderPipeline& renderPipeline, 
+        float deltaTime, 
+        Renderer& renderer, 
+        RenderQueue& renderQueue, 
+        TonemapPass& tonemapPass, 
+        EnvironmentMap& envMap
+    );
     void EndFrame();
     void Shutdown();
 };

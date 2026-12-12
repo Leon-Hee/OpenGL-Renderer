@@ -3,6 +3,7 @@
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
 #include <algorithm>
+#include <filesystem>
 
 Editor::Editor()
 {
@@ -34,7 +35,13 @@ void Editor::BeginFrame()
     ImGui::NewFrame();
 }
 
-void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& renderer, RenderQueue& renderQueue)
+void Editor::Draw(
+    RenderPipeline& renderPipeline, 
+    float deltaTime, Renderer& renderer, 
+    RenderQueue& renderQueue, 
+    TonemapPass& tonemapPass,
+    EnvironmentMap& envMap
+)
 {
     const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
     const float margin = 20.0f;
@@ -178,7 +185,27 @@ void Editor::Draw(RenderPipeline& renderPipeline, float deltaTime, Renderer& ren
     );
     ImGui::SetNextWindowSize(ImVec2(generalWidth, 0.0f), ImGuiCond_Always);
     ImGui::Begin("General Settings");
-    ImGui::SliderFloat("Ambient", &renderer.m_AmbientStrength, 0.00f, 1.0f, "%.3f");
+    ImGui::SliderFloat("Ambient", &renderer.m_AmbientStrength, 0.0f, 2.0f, "%.3f");
+    float exposure = tonemapPass.GetExposure();
+    if (ImGui::SliderFloat("Exposure", &exposure, 0.1f, 5.0f))
+    {
+        tonemapPass.SetExposure(exposure);
+    }
+
+    const auto& files = envMap.GetFiles();
+    int cur = envMap.GetCurrentIndex();
+    std::string curName = cur >= 0 ? std::filesystem::path(files[cur]).filename().string() : "(none)";
+    if (ImGui::BeginCombo("Skybox", curName.c_str())) {
+        for (int i = 0; i < (int)files.size(); ++i) {
+            bool sel = (i == cur);
+            if (ImGui::Selectable(std::filesystem::path(files[i]).filename().string().c_str(), sel) && !sel)
+                envMap.RequestLoad(files[i]);
+            if (sel) ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Rescan")) envMap.Rescan();
 
     for (size_t i = 0; i < renderQueue.GetOpaqueItems().size(); ++i)
     {

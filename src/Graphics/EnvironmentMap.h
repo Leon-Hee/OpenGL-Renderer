@@ -3,6 +3,10 @@
 #include "../Resources/CubeMesh.h"
 #include "../Resources/Shader.h"
 #include <array>
+#include <vector>
+#include <string>
+#include <memory>
+#include "HDRTexture.h"
 
 class EnvironmentMap
 {
@@ -25,6 +29,16 @@ private:
     unsigned int m_BRDFLUT = 0;
     std::unique_ptr<Shader> m_BRDFShader;
 
+    void ReleaseTextures();
+
+    std::unique_ptr<HDRTexture> m_Source;        // 当前 HDR 原图，替换时旧的自动析构
+    std::unique_ptr<Shader> m_EquirectShader;    // equirect -> cube 用的 shader
+    const CubeMesh* m_Cube = nullptr;
+    std::string m_HDRDir;
+    std::vector<std::string> m_Files;
+    int m_Current = -1;
+    std::string m_Pending;
+
 public:
     EnvironmentMap() = default;
     ~EnvironmentMap();
@@ -46,5 +60,13 @@ public:
 
     void BuildBRDFLUT(unsigned int size = 512);
     void BindBRDFLUT(unsigned int unit) const;
+
+    void Init(const CubeMesh& cube, const std::string& hdrDir);
+    void Rescan();
+    void RequestLoad(const std::string& path);
+    bool ApplyPending(int fbW, int fbH);         // 每帧开头调用，有请求才真正加载
+    const std::vector<std::string>& GetFiles() const { return m_Files; }
+    int GetCurrentIndex() const { return m_Current; }
+
 
 };

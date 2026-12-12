@@ -15,7 +15,7 @@ private:
     void SetRenderType(RenderType type);
     EnvironmentMap* m_EnvMap = nullptr;
 public:
-    float m_AmbientStrength = 0.03f;
+    float m_AmbientStrength = 1.0f;
     void Init(); // 初始化Renderer的属性，如深度检测
     void BeginFrame(); // 帧开始
     void Clear(); // 清空缓冲区
