@@ -148,7 +148,6 @@ The pipeline organizes work into shadow, scene, and post-process batches. The sc
 - Transparent materials do not currently use alpha testing.
 - The loader supports OBJ models. glTF loading is not implemented.
 - The sample scene and relative asset paths assume execution from the build directory.
-- The source README reports a possible sky darkening after resizing and occasional stray triangles on some OBJ files. These behaviors have not been independently characterized in this documentation.
 
 ### Third-party libraries and references
 
@@ -311,7 +310,6 @@ docs/
 - 透明材质目前没有 alpha testing。
 - 模型加载器支持 OBJ，尚未实现 glTF 加载。
 - 示例场景和相对资源路径默认从 build 目录运行。
-- 项目原 README 提到窗口尺寸变化后天空可能变暗，以及部分 OBJ 模型可能出现零散三角形。这些现象尚未在本文档中独立验证。
 
 ### 第三方库与参考资料
 
