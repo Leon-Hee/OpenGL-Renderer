@@ -5,10 +5,13 @@ project(LeonsRenderer)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 # ==================================================
 # Build Type
 # ==================================================
-# 没指定时默认 RelWithDebInfo：带优化，同时保留调试符号（lldb 能看到行号）
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type" FORCE)
 endif()
@@ -17,9 +20,9 @@ endif()
 # Global Definitions
 # ==================================================
 add_compile_definitions(
-    GL_SILENCE_DEPRECATION      # macOS: 屏蔽 OpenGL 弃用警告
-    GLFW_INCLUDE_NONE           # GLFW 不再自己包含 GL 头文件，统一由 GLInclude.h 负责
-    GLM_ENABLE_EXPERIMENTAL     # 启用 glm/gtx 扩展
+    GL_SILENCE_DEPRECATION
+    GLFW_INCLUDE_NONE
+    GLM_ENABLE_EXPERIMENTAL
 )
 
 # ==================================================
@@ -135,13 +138,25 @@ add_executable(
     third_party/tinyobjloader.h
     src/Resources/Model.cpp
     src/Scene/SceneState.h
-    
-    
-    
-    
 )
 
-# Windows 才需要编译 glad 的源文件
+# ==================================================
+# Executable Output Directory
+# 所有 Visual Studio 配置统一输出到 build/
+# ==================================================
+set_target_properties(LeonsRenderer PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+)
+
+foreach(CONFIG Debug Release RelWithDebInfo MinSizeRel)
+    set_target_properties(LeonsRenderer PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY_${CONFIG} "${CMAKE_BINARY_DIR}"
+    )
+endforeach()
+
+# ==================================================
+# Windows GLAD
+# ==================================================
 if(WIN32)
     target_sources(LeonsRenderer PRIVATE library/glad/src/gl.c)
 endif()

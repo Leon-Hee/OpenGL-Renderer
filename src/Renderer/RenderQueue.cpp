@@ -1,4 +1,5 @@
 #include "RenderQueue.h"
+#include <algorithm>
 
 RenderQueue::RenderQueue(/* args */)
 {

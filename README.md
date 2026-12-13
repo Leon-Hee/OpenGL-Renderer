@@ -73,7 +73,8 @@ cd build
 ```powershell
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config RelWithDebInfo
-cd build/RelWithDebInfo
+cd build
+.\RelWithDebInfo\LeonsRenderer.exe
 .\LeonsRenderer.exe
 ```
 
@@ -236,8 +237,8 @@ cd build
 ```powershell
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config RelWithDebInfo
-cd build/RelWithDebInfo
-.\LeonsRenderer.exe
+cd build
+.\RelWithDebInfo\LeonsRenderer.exe
 ```
 
 CMake 会根据平台选择对应的 GLFW 库，并链接系统 OpenGL 库。Windows 构建完成后会将 `glfw3.dll` 复制到可执行文件所在目录。
