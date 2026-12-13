@@ -290,5 +290,66 @@ void Editor::DrawScenePanel(SceneState& s)
     }
     if (removeObj >= 0) s.objects.erase(s.objects.begin() + removeObj);
 
+        // ---- 光源 ----
+    ImGui::Separator();
+    ImGui::TextUnformatted("Lights");
+
+    bool canAdd = s.lights.size() < 8;
+    ImGui::BeginDisabled(!canAdd);
+    if (ImGui::Button("Add Directional"))
+        s.lights.push_back(Light(LightType::Directional,
+            glm::vec3(0.0f, 3.0f, 0.0f), glm::vec3(-1.0f, -1.0f, -1.0f),
+            glm::vec3(1.0f), 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f));
+    ImGui::SameLine();
+    if (ImGui::Button("Add Spot"))
+        s.lights.push_back(Light(LightType::Spot,
+            glm::vec3(1.0f, 2.0f, 1.0f), glm::vec3(-1.0f, -1.0f, -1.0f),
+            glm::vec3(1.0f), 1.0f, 1.0f, 0.09f, 0.032f,
+            glm::cos(glm::radians(22.5f)), glm::cos(glm::radians(25.5f))));
+    ImGui::EndDisabled();
+
+    int removeLight = -1, makeShadow = -1;
+    for (int i = 0; i < (int)s.lights.size(); ++i)
+    {
+        Light& l = s.lights[i];
+        bool spot = (l.GetType() == LightType::Spot);
+        ImGui::PushID(1000 + i);
+
+        std::string title = "Light " + std::to_string(i)
+                          + (spot ? " (Spot)" : " (Directional)")
+                          + (i == 0 ? " [shadow]" : "");
+        if (ImGui::TreeNode(title.c_str()))
+        {
+            glm::vec3 pos = l.GetPosition();
+            glm::vec3 dir = l.GetDirection();
+            glm::vec3 col = l.GetColor();
+            float inten = l.GetIntensity();
+
+            if (spot && ImGui::DragFloat3("Position", &pos.x, 0.02f)) l.SetPosition(pos);
+            if (ImGui::DragFloat3("Direction", &dir.x, 0.01f) && glm::length(dir) > 1e-4f)
+                l.SetDirection(glm::normalize(dir));
+            if (ImGui::ColorEdit3("Color", &col.x)) l.SetColor(col);
+            if (ImGui::DragFloat("Intensity", &inten, 0.05f, 0.0f, 50.0f)) l.SetIntensity(inten);
+
+            if (spot)
+            {
+                float in = l.GetInnerDeg(), out = l.GetOuterDeg();
+                bool ch = ImGui::SliderFloat("Inner", &in, 1.0f, 80.0f);
+                ch |= ImGui::SliderFloat("Outer", &out, 1.0f, 85.0f);
+                if (ch) l.SetSpotAngles(std::min(in, out - 0.5f), out);
+            }
+
+            if (i != 0 && ImGui::Button("Make shadow caster")) makeShadow = i;
+            ImGui::BeginDisabled(s.lights.size() <= 1);
+            ImGui::SameLine();
+            if (ImGui::Button("Delete")) removeLight = i;
+            ImGui::EndDisabled();
+            ImGui::TreePop();
+        }
+        ImGui::PopID();
+    }
+    if (makeShadow > 0) std::swap(s.lights[makeShadow], s.lights[0]);
+    if (removeLight >= 0) s.lights.erase(s.lights.begin() + removeLight);
+
     ImGui::End();
 }
