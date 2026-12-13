@@ -336,20 +336,30 @@ void Editor::DrawScenePanel(SceneState& s)
                 float in = l.GetInnerDeg(), out = l.GetOuterDeg();
                 bool ch = ImGui::SliderFloat("Inner", &in, 1.0f, 80.0f);
                 ch |= ImGui::SliderFloat("Outer", &out, 1.0f, 85.0f);
-                if (ch) l.SetSpotAngles(std::min(in, out - 0.5f), out);
+                if (ch) {
+                    l.SetSpotAngles(std::min(in, out - 0.5f), out);
+                }
             }
 
-            if (i != 0 && ImGui::Button("Make shadow caster")) makeShadow = i;
+            if (i != 0 && ImGui::Button("Make shadow caster")) {
+                makeShadow = i;
+            }
             ImGui::BeginDisabled(s.lights.size() <= 1);
             ImGui::SameLine();
-            if (ImGui::Button("Delete")) removeLight = i;
+            if (ImGui::Button("Delete")) {
+                removeLight = i;
+            }
             ImGui::EndDisabled();
             ImGui::TreePop();
         }
         ImGui::PopID();
     }
-    if (makeShadow > 0) std::swap(s.lights[makeShadow], s.lights[0]);
-    if (removeLight >= 0) s.lights.erase(s.lights.begin() + removeLight);
+    if (makeShadow > 0) {
+        std::swap(s.lights[makeShadow], s.lights[0]);
+    }
+    if (removeLight >= 0) {
+        s.lights.erase(s.lights.begin() + removeLight);
+    }
 
     ImGui::End();
 }

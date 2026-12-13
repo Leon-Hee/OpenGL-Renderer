@@ -38,6 +38,9 @@ void Renderer::Draw(const RenderItem& renderItem, const DrawContext& context)
     Material& material = renderItem.m_Mesh->GetMaterial();
     material.Bind();
     SetRenderType(material.GetRenderType());
+
+    material.SetFloat("u_Time", (float)glfwGetTime());
+
     material.SetMat4("u_Model", renderItem.m_Transform->GetMatrix());
     material.SetMat4("u_View", context.view);
     material.SetMat4("u_Projection", context.projection);

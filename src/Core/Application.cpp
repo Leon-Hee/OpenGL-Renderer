@@ -245,8 +245,11 @@ void Application::Run()
     state.white = &whiteTex;
     state.flatNormal = &flatNormalTex;
     state.shaders.Add("PBR + IBL", "../assets/shaders/basic.vert", "../assets/shaders/basic.frag");
-    state.shaders.Add("Unlit",     "../assets/shaders/basic.vert", "../assets/shaders/test/test_01.frag");
+    state.shaders.Add("Catoon",     "../assets/shaders/basic.vert", "../assets/shaders/Type/catoon.frag");
+    state.shaders.Add("Origin", "../assets/shaders/basic.vert", "../assets/shaders/test/test_01.frag");
     state.shaders.Add("Normals",   "../assets/shaders/basic.vert", "../assets/shaders/test/test_02.frag");
+    state.shaders.Add("glass",   "../assets/shaders/basic.vert", "../assets/shaders/Type/glass.frag");
+    state.shaders.Add("scan",   "../assets/shaders/basic.vert", "../assets/shaders/Type/scan.frag");
     state.lights.push_back(Light(
         LightType::Spot, 
         glm::vec3(1.0f, 1.0f, 1.0f),

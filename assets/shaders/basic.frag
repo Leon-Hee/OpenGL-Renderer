@@ -146,7 +146,7 @@ void main()
     mat3 TBN = mat3(T, B, N);
 
     // 7. Tangent Space → World Space
-    vec3 worldNormal = normalize( TBN * tangentNormal);
+    N = normalize( TBN * tangentNormal);
 
     
     float shadow = 0.0;
@@ -263,6 +263,6 @@ void main()
 
 
 
-    FragNormal = vec4(worldNormal, 1.0);
+    FragNormal = vec4(N, 1.0);
     
 }
