@@ -16,7 +16,7 @@ SSAOPass::SSAOPass(
     m_Framebuffer(width, height, false, true),
     m_NoiseTexture(0),
     m_BlurShader(blurShader),
-    m_AOFramebuffer(width, height, false, false)
+    m_AOFramebuffer(width / 2, height / 2, false, false) // 优化，采用半分辨率ao
 {
     GenerateKernel();
     GenerateNoiseTexture();
@@ -32,6 +32,7 @@ void SSAOPass::Render(
     unsigned int depthTexture,
     unsigned int normalTexture,
     const glm::mat4& projection,
+    const glm::mat4& view,
     int width,
     int height
 )
@@ -41,8 +42,8 @@ void SSAOPass::Render(
     m_Renderer.SetViewPort(
         0,
         0,
-        width,
-        height
+        width / 2,
+        height / 2
     );
 
     m_Renderer.SetDepthTest(false);
@@ -56,13 +57,8 @@ void SSAOPass::Render(
     m_Shader.SetInt("noiseTexture", 3);
 
     m_Shader.SetMat4("projection", projection);
-    for(int i = 0; i < 64; i++) {
-        m_Shader.SetVec3(
-            "samples[" + std::to_string(i) + "]",
-            m_SampleKernel[i]
-        );
-    }
     m_Shader.SetMat4("inverseProjection", glm::inverse(projection));
+    m_Shader.SetMat4("u_View", view);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(
@@ -121,10 +117,10 @@ void SSAOPass::GenerateKernel() // 随机半球方向 → 归一化 → 非线�
     std::uniform_real_distribution<float> randomFloat(0.0f, 1.0f); // 可以生成0.0f到1.0f之间的随机数，等概率
 
     m_SampleKernel.clear();
-    m_SampleKernel.reserve(64); // 提前分配内存
+    m_SampleKernel.reserve(32); // 提前分配内存
 
-    /*
-    for(int i = 0; i < 64; i++) {
+    
+    for(int i = 0; i < 32; i++) {
         glm::vec3 sample(
             randomFloat(rng) * 2.0f - 1.0f,
             randomFloat(rng) * 2.0f - 1.0f,
@@ -133,16 +129,17 @@ void SSAOPass::GenerateKernel() // 随机半球方向 → 归一化 → 非线�
 
         sample = glm::normalize(sample);
 
-        float scale = static_cast<float>(i) / 63.0f; // 让采样点集中在片元附近
+        float scale = static_cast<float>(i) / 31.0f; // 让采样点集中在片元附近
         scale = 0.1f + scale * scale * 0.9f; // 让采样点集中在片元附近
 
         sample *= scale; // 得到采样偏移
 
         m_SampleKernel.push_back(sample);
     }
-        */
+        
 
-    // 优化，使用一次调用，一次性传入64个元素而不是64次调用，明显快了2倍
+    // 优化，使用一次调用，一次性传入32个元素而不是32次调用，明显快了2倍
+    m_Shader.Bind();
     m_Shader.SetVec3Array(
         "samples",
         m_SampleKernel.data(),
@@ -216,7 +213,7 @@ unsigned int SSAOPass::GetOutputFramebuffer() const
 void SSAOPass::OnResize(int width, int height)
 {
     m_Framebuffer.Resize(width, height);
-    m_AOFramebuffer.Resize(width, height);
+    m_AOFramebuffer.Resize(width / 2, height / 2);
 }
 
 void SSAOPass::Execute(FrameContext& frameContext)
@@ -228,6 +225,7 @@ void SSAOPass::Execute(FrameContext& frameContext)
         scene.GetDepthAttachment(), 
         scene.GetNormalAttachment(), 
         frameContext.camera->GetProjectionMatrix(), 
+        frameContext.camera->GetViewMatrix(),
         scene.GetWidth(), 
         scene.GetHeight()
     );

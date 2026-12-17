@@ -6,6 +6,7 @@ uniform sampler2D colorTexture;
 uniform sampler2D depthTexture;
 uniform sampler2D normalTexture;
 uniform sampler2D noiseTexture;
+uniform mat4 u_View;
 
 uniform mat4 projection;
 uniform mat4 inverseProjection;
@@ -75,8 +76,7 @@ void main()
     // 4. Normal
     // ==================================================
 
-    vec3 normal =
-        texture(normalTexture, TexCoords).rgb;
+    vec3 normal = normalize(mat3(u_View) * texture(normalTexture, TexCoords).rgb);
 
     vec2 noiseScale = vec2(textureSize(depthTexture, 0)) / vec2(textureSize(noiseTexture, 0));
 
@@ -112,7 +112,7 @@ void main()
 
     float occlusion = 0.0;
 
-    for (int i = 0; i < 64; ++i)
+    for (int i = 0; i < 32; ++i)
     {
         vec3 samplePosition =
             position + TBN * samples[i] * radius;
@@ -164,7 +164,7 @@ void main()
         }
     }
 
-    occlusion /= 64.0;
+    occlusion /= 32.0;
 
     float ao =
         1.0 - occlusion;

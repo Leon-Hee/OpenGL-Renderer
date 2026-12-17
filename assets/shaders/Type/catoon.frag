@@ -28,8 +28,14 @@ void main()
     for (int i = 0; i < u_LightCount && i < 8; ++i)
     {
         LightData l = u_Lights[i];
+        // 平行光为0，其余为片元指向光源
         vec3 L = (l.type == 0) ? normalize(-l.direction) : normalize(l.position - WorldPosition);
+        // 衰减系数
         float att = 1.0;
+        // Spot Light
+        // 距离衰减：二次衰减公式 1/(c + l*d + q*d²)
+        // theta：出射方向和聚光锥中心夹角的余弦
+        // clamp使得在内锥亮度锁死为1.0，内锥与外锥之间平滑过渡，外锥之外为0.0
         if (l.type == 2) {
             float d = length(l.position - WorldPosition);
             att = 1.0 / (l.constant + l.linear * d + l.quadratic * d * d);
@@ -46,7 +52,7 @@ void main()
     float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
     rim = smoothstep(0.5, 0.8, rim);
 
-    vec3 color = albedo.rgb * band + vec3(rim) * 0.4;
+    vec3 color = albedo.rgb * band + vec3(rim) * 0.6;
     FragColor  = vec4(color, albedo.a);
     FragNormal = vec4(N, 1.0);
 }

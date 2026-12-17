@@ -19,6 +19,7 @@ void main()
     vec3 V = normalize(u_CameraPosition - WorldPosition);
     float scan = sin(WorldPosition.y * 60.0 - u_Time * 4.0) * 0.5 + 0.5;
     float rim  = pow(1.0 - max(dot(N, V), 0.0), 2.0);
-    vec3 color = vec3(0.2, 0.8, 1.0) * (0.3 + rim * 1.5) * (0.6 + 0.4 * scan);
+    // 基础色调 + 基础亮度和边缘提亮 + 扫描线
+    vec3 color = vec3(1.0, 0.4118, 0.2) * (0.3 + rim * 1.5) * (0.6 + 0.4 * scan);
     FragColor = vec4(color, 1.0);
 }

@@ -40,6 +40,7 @@ public:
         unsigned int depthTexture,
         unsigned int normalTexture,
         const glm::mat4& projection,
+        const glm::mat4& view,
         int width,
         int height
     );
