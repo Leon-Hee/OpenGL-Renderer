@@ -92,12 +92,16 @@ void SSAOPass::Render(
     m_BlurShader.Bind();
     m_BlurShader.SetInt("colorTexture", 0);
     m_BlurShader.SetInt("aoTexture", 1);
+    m_BlurShader.SetInt("depthTexture", 2); // 绑深度图，防止天空参与ao计算
+
     
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, colorTexture);
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, m_AOFramebuffer.GetColorAttachment());
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_2D, depthTexture);
 
     m_ScreenQuad.Draw();
 
