@@ -5,6 +5,8 @@ layout (location = 1) in vec2 aTexCoords;
 
 out vec2 TexCoords;
 
+invariant gl_Position;
+
 void main(){
     gl_Position = vec4(aPosition, 0.0, 1.0);
 

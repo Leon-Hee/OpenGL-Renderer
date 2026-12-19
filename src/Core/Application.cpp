@@ -207,6 +207,11 @@ void Application::Run()
         "../assets/shaders/skyShader.frag"
     );
 
+    Shader depthPrepassShader(
+        "../assets/shaders/depth_prepass.vert",
+        "../assets/shaders/depth_prepass.frag"
+    );
+
     Texture diffuseTexture_window(
         "../assets/textures/window.png", true
     );
@@ -434,12 +439,14 @@ void Application::Run()
     SSAOPass ssaoPass(screenQuad, ssaoShader, renderer, framebufferWidth, framebufferHeight, blurShader);
     TransparentPass transparentPass(renderer);
     SkyPass skyPass(&envMap, &skyShader, &cubeMesh);
+    DepthPrepass depthPrepass(renderer, depthPrepassShader);
 
     auto& shadow = renderPipeline.AddBatch("Shadow", RenderBatchType::Shadow);
     auto& scene = renderPipeline.AddBatch("Scene", RenderBatchType::Scene);
     auto& post = renderPipeline.AddBatch("PostProcess", RenderBatchType::PostProcess);
 
     shadow.AddPass(shadowPass);
+    scene.AddPass(depthPrepass);
     scene.AddPass(mainPass);
     scene.AddPass(skyPass);
     scene.AddPass(transparentPass);

@@ -3,6 +3,7 @@
 #include "../Passes/ShadowPass.h"
 #include "../Passes/MainPass.h"
 #include "../Passes/PostProcessPass.h"
+#include "../Passes/DepthPrepass.h"
 #include "RenderQueue.h"
 #include "../Core/Camera.h"
 
@@ -84,6 +85,7 @@ public:
     size_t GetBatchCount() const;
 
     double GetShadowGpuTime() const;
+    double GetDepthGPUTime() const;
     double GetMainGpuTime() const;
     double GetTransparentGpuTime() const;
     double GetSSAOGpuTime() const;
@@ -94,11 +96,13 @@ public:
     void SetSSAOEnabled(bool enabled);
     void SetTransparentEnabled(bool enabled);
     void SetPostProcessEnabled(bool enabled);
+    void SetDepthPreEnabled(bool enabled);
 
     bool IsShadowEnabled() const;
     bool IsSSAOEnabled() const;
     bool IsTransparentEnabled() const;
     bool IsPostProcessEnabled() const;
+    bool IsDepthPreEnabled() const;
 };
 
 

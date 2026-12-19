@@ -6,6 +6,8 @@ out vec3 localPosition;
 uniform mat4 u_Projection;
 uniform mat4 u_View;
 
+invariant gl_Position;
+
 void main()
 {
     localPosition = aPos;

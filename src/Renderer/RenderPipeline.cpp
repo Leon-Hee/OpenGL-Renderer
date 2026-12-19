@@ -33,6 +33,7 @@ void RenderPipeline::Render(
 
     DrawContext drawContext = context;
     drawContext.shadowEnabled = shadowSupport && IsShadowEnabled();
+    drawContext.depthPrepassEbabled = IsDepthPreEnabled();
 
     FrameContext frameContext;
     frameContext.drawContext = &drawContext;
@@ -144,7 +145,7 @@ void RenderPipeline::Render(
         }
     }
 
-    m_TotalGpuTime = GetShadowGpuTime() + GetMainGpuTime() + GetTransparentGpuTime() + GetSSAOGpuTime() + GetPostProcessGpuTime();
+    m_TotalGpuTime = GetShadowGpuTime() + GetMainGpuTime() + GetTransparentGpuTime() + GetSSAOGpuTime() + GetPostProcessGpuTime() + GetDepthGPUTime();
     
     
 }
@@ -180,6 +181,13 @@ double RenderPipeline::GetShadowGpuTime() const
     auto* p = FindPass<ShadowPass>();
     return p ? p->GetTime() : 0.0;
 }
+
+double RenderPipeline::GetDepthGPUTime() const
+{
+    auto* p = FindPass<DepthPrepass>();
+    return p ? p->GetTime() : 0.0;
+}
+
 
 double RenderPipeline::GetMainGpuTime() const
 {
@@ -230,6 +238,11 @@ void RenderPipeline::SetPostProcessEnabled(bool enabled)
     SetPassEnabled<PostProcessPass>(enabled);
 }
 
+void RenderPipeline::SetDepthPreEnabled(bool enabled)
+{
+    SetPassEnabled<DepthPrepass>(enabled);
+}
+
 bool RenderPipeline::IsShadowEnabled() const
 {
     return IsEnabled<ShadowPass>();
@@ -248,4 +261,9 @@ bool RenderPipeline::IsTransparentEnabled() const
 bool RenderPipeline::IsPostProcessEnabled() const
 {
     return IsEnabled<PostProcessPass>();
+}
+
+bool RenderPipeline::IsDepthPreEnabled() const
+{
+    return IsEnabled<DepthPrepass>();
 }

@@ -1,6 +1,8 @@
 #version 410 core
 out vec2 v_UV;
 
+invariant gl_Position;
+
 void main()
 {
     // 顶点 0,1,2 -> (0,0) (2,0) (0,2)，一个三角形盖住整个屏幕

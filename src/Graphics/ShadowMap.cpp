@@ -21,7 +21,7 @@ ShadowMap::ShadowMap(int width, int height) : m_Width(width), m_Height(height)
         1.0f,
         1.0f
     };
-
+    // 确保采样到阴影外侧采样为1.0，使得不计入阴影PCF
     glTexParameterfv(
         GL_TEXTURE_2D,
         GL_TEXTURE_BORDER_COLOR,

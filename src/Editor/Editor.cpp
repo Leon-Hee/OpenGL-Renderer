@@ -114,6 +114,11 @@ void Editor::Draw(
     );
 
     ImGui::Text(
+    "DepthPre: %.3f ms",
+    renderPipeline.GetDepthGPUTime()
+    );
+
+    ImGui::Text(
     "Main: %.3f ms",
     renderPipeline.GetMainGpuTime()
     );
@@ -154,6 +159,12 @@ void Editor::Draw(
     if (ImGui::Checkbox("Shadow", &shadow))
     {
         renderPipeline.SetShadowEnabled(shadow);
+    }
+
+    bool depPrepass = renderPipeline.IsDepthPreEnabled();
+    if (ImGui::Checkbox("DepthPrePass", &depPrepass))
+    {
+        renderPipeline.SetDepthPreEnabled(depPrepass);
     }
 
     bool ssao = renderPipeline.IsSSAOEnabled();

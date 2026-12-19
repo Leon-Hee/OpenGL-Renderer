@@ -7,6 +7,8 @@ out vec3 localPosition;
 uniform mat4 u_Projection;
 uniform mat4 u_View;
 
+invariant gl_Position;
+
 void main() {
     localPosition = aPos;
     vec4 pos = u_Projection * u_View * vec4(aPos, 1.0);

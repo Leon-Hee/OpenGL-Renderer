@@ -138,6 +138,7 @@ add_executable(
     third_party/tinyobjloader.h
     src/Resources/Model.cpp
     src/Scene/SceneState.h
+    src/Passes/DepthPrepass.cpp
 )
 
 # ==================================================

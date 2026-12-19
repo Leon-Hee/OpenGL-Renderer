@@ -16,6 +16,8 @@ out vec3 Normal;
 out vec3 Tangent;
 out vec3 WorldPosition;
 
+invariant gl_Position;
+
 
 void main()
 {

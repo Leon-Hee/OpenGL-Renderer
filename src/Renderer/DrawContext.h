@@ -15,5 +15,6 @@ struct DrawContext
 
     bool shadowEnabled = true;
     bool ssaoEnabled = true;
+    bool depthPrepassEbabled = true;
     
 };
